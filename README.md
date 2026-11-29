@@ -2,7 +2,10 @@
 
 **简体中文** | [English](#english)
 
-# PickOS 班级管理系统
+<div align="center">
+  <img src="assets/logo.png" width="120" alt="PickOS Logo" />
+  <h1>PickOS 班级管理系统</h1>
+</div>
 
 > 一款面向中学班主任 / 班干部的班级积分与成绩管理工具。
 
@@ -31,6 +34,25 @@ PickOS 完全离线运行，所有数据均保存在本机 `user/` 目录中，�
 - 🎨 **主题切换**：深色 / 浅色 / 自定义
 - 💾 **数据管理**：导出 Excel、自动备份、存储空间分析
 - 🔄 **在线更新**：内置一键检查更新，支持多镜像加速下载安装包
+
+### 🖥️ 界面展示
+
+<div align="center">
+  <img src="assets/dashboard-light.png" width="49%" alt="首页看板 - 浅色模式" />
+  <img src="assets/dashboard-dark.png" width="49%" alt="首页看板 - 深色模式" />
+</div>
+<div align="center">
+  <i>沉浸式首页看板：集成便签、高考倒计时、硬件监控与积分统计（支持浅色/深色无缝切换）</i>
+</div>
+<br/>
+
+<div align="center">
+  <img src="assets/about-light.png" width="49%" alt="系统信息 - 浅色模式" />
+  <img src="assets/about-dark.png" width="49%" alt="系统信息 - 深色模式" />
+</div>
+<div align="center">
+  <i>完善的版本信息、设备运行时间监控与开源许可展示</i>
+</div>
 
 ## 🖥️ 运行环境
 
@@ -119,6 +141,13 @@ PickOS/
 **3. 为什么杀毒软件（如 360、火绒）会误报？**
 答：本软件通过开源代码和 PyQt6 打包，无任何恶意行为。由于打包工具和缺乏商业签名的特性，部分严格的杀毒软件可能会误报。如遇此情况，请在杀毒软件中将本软件添加为信任。
 
+**解决办法**：在弹窗中点击 **“更多信息”**，然后点击 **“仍要运行”** 即可。
+
+<div align="center">
+  <img src="assets/smartscreen-1.png" width="48%" alt="第一步：点击更多信息" />
+  <img src="assets/smartscreen-2.png" width="48%" alt="第二步：点击仍要运行" />
+</div>
+
 **4. 软件需要联网吗？会泄露学生隐私吗？**
 答：完全离线运行！除了您主动点击“检查更新”时会访问 GitHub 接口外，软件没有任何网络请求，所有数据仅保存在您本地电脑中。
 
@@ -168,7 +197,10 @@ PickOS/
 
 [简体中文](#top) | **English**
 
-# PickOS Class Management System
+<div align="center">
+  <img src="assets/logo.png" width="120" alt="PickOS Logo" />
+  <h1>PickOS Class Management System</h1>
+</div>
 
 > A class points & grade management tool tailored for middle school homeroom teachers / class officers.
 
@@ -180,7 +212,7 @@ PickOS/
 [![Download](https://img.shields.io/github/v/release/wuweijia-star/PickOS?label=Download%20Latest&style=for-the-badge&color=2ea44f)](https://github.com/wuweijia-star/PickOS/releases/latest)
 
 <div align="center">
-  <img src="assets/demo.gif" width="80%" alt="PickOS 演示动图" />
+  <img src="assets/demo.gif" width="80%" alt="PickOS Demo GIF" />
 </div>
 
 PickOS runs fully offline. All data is stored in the local `user/` directory and is never uploaded to any server.
@@ -197,6 +229,25 @@ PickOS runs fully offline. All data is stored in the local `user/` directory and
 - 🎨 **Theme Switching**: Dark / Light / Custom
 - 💾 **Data Management**: Export to Excel, auto backup, storage usage analysis
 - 🔄 **Online Updates**: Built-in one-click update check with multi-mirror accelerated downloads
+
+### 🖥️ Screenshots
+
+<div align="center">
+  <img src="assets/dashboard-light.png" width="49%" alt="Dashboard - Light Mode" />
+  <img src="assets/dashboard-dark.png" width="49%" alt="Dashboard - Dark Mode" />
+</div>
+<div align="center">
+  <i>Immersive Dashboard: Sticky notes, Gaokao countdown, hardware monitoring, and points statistics (Seamless light/dark theme switching)</i>
+</div>
+<br/>
+
+<div align="center">
+  <img src="assets/about-light.png" width="49%" alt="About Page - Light Mode" />
+  <img src="assets/about-dark.png" width="49%" alt="About Page - Dark Mode" />
+</div>
+<div align="center">
+  <i>Comprehensive version info, device uptime monitoring, and open-source license display</i>
+</div>
 
 ## 🖥️ Requirements
 
@@ -280,7 +331,13 @@ Simply copy the entire `user` folder (containing rosters, grades, and points) fr
 
 **2. Why does Windows show a "Windows protected your PC" warning?**
 Because this is an open-source project, we have not purchased a commercial code-signing certificate. Windows Defender SmartScreen may flag the new executable as an "unknown publisher".
-**Solution**: Click **"More info"** in the warning dialog and then click **"Run anyway"**. We are currently applying for free open-source code signing via SignPath to resolve this in future releases.
+
+**Solution**: Click **"More info"** in the warning dialog and then click **"Run anyway"**.
+
+<div align="center">
+  <img src="assets/smartscreen-1.png" width="48%" alt="Step 1: Click More info" />
+  <img src="assets/smartscreen-2.png" width="48%" alt="Step 2: Click Run anyway" />
+</div>
 
 **3. Why do antivirus programs (like 360, Huorong) falsely flag the software?**
 The software is packaged using open-source code and PyQt6 with zero malicious behavior. Due to the packaging nature and lack of commercial signatures, strict antivirus engines may falsely flag it. Please add the software to your antivirus whitelist/trust list.
