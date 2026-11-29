@@ -53,6 +53,14 @@ PickOS 完全离线运行，所有数据均保存在本机 `user/` 目录中，�
 <div align="center">
   <i>完善的版本信息、设备运行时间监控与开源许可展示</i>
 </div>
+<br/>
+
+<div align="center">
+  <img src="assets/password-lock.gif" width="80%" alt="密码保护 - 安全验证" />
+</div>
+<div align="center">
+  <i>隐私安全防护：支持密码验证，结合 U 盘智能解锁，全方位保护学生数据</i>
+</div>
 
 ## 🖥️ 运行环境
 
@@ -247,6 +255,14 @@ PickOS runs fully offline. All data is stored in the local `user/` directory and
 </div>
 <div align="center">
   <i>Comprehensive version info, device uptime monitoring, and open-source license display</i>
+</div>
+<br/>
+
+<div align="center">
+  <img src="assets/password-lock.gif" width="80%" alt="密码保护 - 安全验证" />
+</div>
+<div align="center">
+  <i>Privacy & Security: Supports password verification and USB smart unlock to fully protect student data.</i>
 </div>
 
 ## 🖥️ Requirements
