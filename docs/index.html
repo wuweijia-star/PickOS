@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PickOS — 班级积分与成绩，又轻松了一点</title>
-<meta name="description" content="PickOS 是一款完全离线的班级积分与成绩管理工具，面向中学班主任与班干部。数据保存在本机，安装免管理员权限。">
+<meta name="description" content="PickOS 是一款完全离线的班级积分与成绩管理工具，面向中学班主任与班干部。数据保存在本机，安装免管理员权限，支持 Windows / macOS / Linux。">
 <style>
   :root {
     --bg: #f8faff;
@@ -37,7 +37,7 @@
   /* 自定义光标 */
   @media (pointer: fine) {
     body { cursor: none; }
-    a, button, .interactive { cursor: none; }
+    a, button, .interactive, summary { cursor: none; }
   }
 
   .cursor-dot,
@@ -153,7 +153,7 @@
   .nav-links {
     display: flex;
     align-items: center;
-    gap: 28px;
+    gap: 24px;
     font-size: 0.92rem;
     color: #374151;
   }
@@ -284,7 +284,7 @@
     color: var(--muted);
   }
 
-  /* 右侧 3D 光泽主视觉 */
+  /* 右侧主视觉 */
   .hero-visual {
     position: relative;
     display: grid;
@@ -294,7 +294,7 @@
   }
   .visual-card {
     position: relative;
-    width: min(440px, 100%);
+    width: min(460px, 100%);
     aspect-ratio: 1 / 1;
     display: grid;
     place-items: center;
@@ -316,9 +316,53 @@
 
   .visual-svg {
     position: relative;
-    width: 88%;
+    width: 82%;
     height: auto;
     filter: drop-shadow(0 28px 46px rgba(0, 88, 224, 0.26));
+  }
+
+  .visual-app-preview {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+  }
+  .app-window {
+    width: 108%;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.86);
+    border: 1px solid rgba(15, 23, 42, 0.10);
+    box-shadow: 0 30px 70px rgba(15, 23, 42, 0.16), 0 10px 26px rgba(0, 102, 255, 0.14);
+    overflow: hidden;
+    backdrop-filter: blur(12px);
+  }
+  .app-window-bar {
+    height: 34px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+    background: rgba(248, 250, 255, 0.92);
+  }
+  .app-dot {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: #d7dce6;
+  }
+  .app-dot:nth-child(1) { background: #ff5f57; }
+  .app-dot:nth-child(2) { background: #febc2e; }
+  .app-dot:nth-child(3) { background: #28c840; }
+  .app-window-title {
+    margin-left: 8px;
+    font-size: 0.72rem;
+    color: #6b7280;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .app-window img {
+    display: block;
+    width: 100%;
+    height: auto;
   }
 
   .scroll-hint {
@@ -526,7 +570,7 @@
   .bento-section {
     width: min(1120px, calc(100% - 40px));
     margin: 0 auto;
-    padding: 70px 0 110px;
+    padding: 70px 0 60px;
   }
   .bento-grid {
     display: grid;
@@ -583,11 +627,162 @@
     color: var(--blue);
     margin-bottom: 6px;
   }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.86em;
+    background: rgba(15, 23, 42, 0.06);
+    padding: 1px 6px;
+    border-radius: 6px;
+  }
+
+  /* 界面展示切换 */
+  .screens-card {
+    padding: 24px;
+  }
+  .screens-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .screens-toolbar h4 { margin-bottom: 0; }
+  .screen-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .screen-tab {
+    border: 1px solid rgba(15, 23, 42, 0.10);
+    background: rgba(255, 255, 255, 0.72);
+    color: #374151;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+  }
+  .screen-tab:hover { border-color: rgba(0, 102, 255, 0.35); color: var(--blue); }
+  .screen-tab.active {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+    box-shadow: 0 8px 18px rgba(0, 102, 255, 0.22);
+  }
+  .screen-stage {
+    position: relative;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    background: #f4f7ff;
+    min-height: 260px;
+    display: grid;
+    place-items: center;
+  }
+  .screen-stage img {
+    display: block;
+    width: 100%;
+    height: auto;
+    transition: opacity 0.3s ease, transform 0.5s var(--ease);
+  }
+  .screen-caption {
+    margin-top: 12px;
+    font-size: 0.86rem;
+    color: var(--muted);
+    text-align: center;
+  }
+  .screen-fallback {
+    padding: 40px 24px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+
+  /* FAQ */
+  .faq-section {
+    width: min(1080px, calc(100% - 40px));
+    margin: 0 auto;
+    padding: 20px 0 100px;
+  }
+  .faq-list {
+    display: grid;
+    gap: 12px;
+  }
+  .faq-item {
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(15, 23, 42, 0.07);
+    border-radius: 18px;
+    backdrop-filter: blur(12px);
+    overflow: hidden;
+    transition: border-color 0.25s ease, box-shadow 0.3s ease;
+  }
+  .faq-item[open] {
+    border-color: rgba(0, 102, 255, 0.28);
+    box-shadow: 0 16px 36px rgba(15, 23, 42, 0.06);
+  }
+  .faq-item summary {
+    list-style: none;
+    padding: 18px 22px;
+    font-weight: 700;
+    font-size: 0.98rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary::after {
+    content: "+";
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: rgba(0, 102, 255, 0.08);
+    color: var(--blue);
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    transition: transform 0.25s var(--ease), background 0.2s ease;
+  }
+  .faq-item[open] summary::after {
+    content: "−";
+    background: var(--blue);
+    color: #fff;
+  }
+  .faq-body {
+    padding: 0 22px 20px;
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.7;
+  }
+  .faq-shots {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .faq-shots figure {
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    background: #fff;
+  }
+  .faq-shots img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .faq-shots figcaption {
+    padding: 8px 10px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-align: center;
+  }
 
   /* 第五屏：下载区 */
   .download-section {
     text-align: center;
-    padding: 110px 24px 130px;
+    padding: 70px 24px 110px;
     position: relative;
   }
   .download-section h2 {
@@ -605,6 +800,7 @@
     margin-top: 20px;
     font-size: 0.85rem;
     color: #8b94a3;
+    line-height: 1.7;
   }
 
   footer {
@@ -614,6 +810,7 @@
     font-size: 0.86rem;
     color: var(--muted);
     background: rgba(255, 255, 255, 0.5);
+    line-height: 1.8;
   }
   footer a { color: var(--blue); }
 
@@ -641,6 +838,7 @@
     .hero-visual { min-height: 320px; }
     .demo-shell { grid-template-columns: 1fr; }
     .span-7, .span-5, .span-4, .span-6 { grid-column: span 12; }
+    .faq-shots { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -671,7 +869,8 @@
   <nav class="nav-links">
     <a href="#demo">体验</a>
     <a href="#features">特性</a>
-    <a href="#offline">离线与数据</a>
+    <a href="#screens">界面</a>
+    <a href="#faq">常见问题</a>
     <a href="#download">下载</a>
   </nav>
   <div class="nav-actions">
@@ -695,14 +894,32 @@
       </a>
       <a class="cta-link" href="#demo">看看怎么用 <span>›</span></a>
     </div>
-    <div class="hero-meta">免费开源 · 完全离线 · 数据加密/保存在本机 <code>user/</code> 目录</div>
+    <div class="hero-meta">Windows 10 / 11 主要支持 · macOS / Linux 源码运行 · 完全离线 · 数据保存在本机 <code>user/</code> 目录</div>
   </div>
 
   <div class="hero-visual">
     <div class="visual-card" id="visualCard">
       <div class="visual-glow"></div>
-      <!-- 3D 蓝色光泽主视觉（可替换为你的软件截图或 GIF） -->
-      <svg class="visual-svg" viewBox="0 0 420 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+      <!-- 实机预览窗口，图片缺失时自动回退到 SVG -->
+      <div class="visual-app-preview" id="heroPreview">
+        <div class="app-window">
+          <div class="app-window-bar">
+            <span class="app-dot"></span>
+            <span class="app-dot"></span>
+            <span class="app-dot"></span>
+            <span class="app-window-title">PickOS — 首页看板</span>
+          </div>
+          <img
+            src="../assets/dashboard-light.png"
+            alt="PickOS 首页看板界面"
+            onerror="document.getElementById('heroPreview').style.display='none';document.getElementById('fallbackVisual').style.display='block';"
+          />
+        </div>
+      </div>
+
+      <!-- 回退 3D 主视觉 -->
+      <svg class="visual-svg" id="fallbackVisual" style="display:none" viewBox="0 0 420 420" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="g1" x1="70" y1="40" x2="350" y2="390" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stop-color="#7cc4ff"/>
@@ -718,7 +935,6 @@
             <feGaussianBlur stdDeviation="10"/>
           </filter>
         </defs>
-        <!-- 抽象立体 P / 丝带环 -->
         <path d="M115 318V108c0-16 12-28 28-28h76c66 0 108 38 108 94 0 55-44 94-112 94h-32v50c0 12-10 22-22 22h-24c-12 0-22-10-22-22Z" fill="url(#g1)"/>
         <path d="M179 142h36c28 0 46 14 46 36 0 23-18 37-47 37h-35V142Z" fill="#f8faff" fill-opacity="0.92"/>
         <path d="M122 312V112c0-10 7-18 18-18h82c58 0 98 32 98 82 0 49-41 84-104 84h-38" stroke="url(#g2)" stroke-width="16" stroke-linecap="round" opacity="0.55" filter="url(#soft)"/>
@@ -762,7 +978,7 @@
         <button class="reason-btn minus" data-name="林知夏" data-delta="-3" data-reason="未交作业">-3 未交作业 · 林知夏</button>
       </div>
       <div class="demo-note">
-        在完整版 PickOS 中，支持单条 / 连续批量录入、事由管理、折扣与赋分、自动保存到本机 CSV，并同步生成排行榜、单科王与等级经验。
+        在完整版 PickOS 中，支持单条 / 连续批量录入、事由管理、折扣与赋分、自动保存到本机 CSV，并同步生成排行榜、单科王与等级经验；支持深色 / 浅色 / 自定义主题。
       </div>
     </div>
 
@@ -787,28 +1003,108 @@
     <div class="bento-card span-7 reveal">
       <div class="bento-num">20 级 + 40+</div>
       <h4>等级与成就系统</h4>
-      <p>20 级经验体系与 40+ 成就，让日常积分反馈更有持续动力；同时内置首页看板、便签、日历、倒计时、设备监控与签到。</p>
+      <p>20 级经验体系与 40+ 成就，让日常积分反馈更有持续动力；同时内置首页看板、便签、日历、高考倒计时、设备监控与签到。</p>
     </div>
 
     <div class="bento-card span-5 reveal" id="offline">
       <h4>完全离线，数据留在本机</h4>
-      <p>所有数据保存在程序目录的 <code>user/</code> 文件夹内，不上传任何服务器。支持 U 盘插入自动解锁、密码保护与首次启动一键配置。</p>
+      <p>所有数据保存在程序目录的 <code>user/</code> 文件夹内，不上传任何服务器。支持密码保护与 U 盘插入智能解锁；换电脑时直接复制整个 <code>user</code> 文件夹即可迁移。</p>
     </div>
 
     <div class="bento-card span-4 reveal">
       <h4>成绩总览与对比</h4>
-      <p>本次与上次成绩自动对比，直接生成进步 / 退步榜，并支持考试加分规则。</p>
+      <p>本次与上次成绩自动对比，直接生成进步 / 退步榜、单科王，并支持考试加分规则。</p>
     </div>
 
     <div class="bento-card span-4 reveal">
-      <h4>安装免管理员权限</h4>
-      <p>默认安装到当前用户目录，不触发 UAC 拦截；升级覆盖时保留 <code>user/data</code>、<code>exports</code> 与 <code>backups</code>。</p>
+      <h4>免管理员权限 · 跨平台</h4>
+      <p>Windows 10 / 11 默认安装到当前用户目录，不触发 UAC 拦截；同时支持 macOS / Linux 源码运行。升级覆盖时保留 <code>user/data</code>、<code>exports</code> 与 <code>backups</code>。</p>
     </div>
 
     <div class="bento-card span-4 reveal">
-      <h4>数据导出与自动备份</h4>
-      <p>支持导出 Excel、自动备份、存储空间分析，以及多镜像加速的在线更新。</p>
+      <h4>主题与数据管理</h4>
+      <p>支持深色 / 浅色 / 自定义主题切换；内置导出 Excel、自动备份、存储空间分析，以及多镜像加速的在线更新。</p>
     </div>
+  </div>
+</section>
+
+<!-- 界面展示（新版 README 新增内容） -->
+<section class="bento-section" id="screens" style="padding-top:0">
+  <div class="section-head reveal">
+    <h3>界面展示</h3>
+    <p>沉浸式首页看板、系统信息与密码保护，支持浅色 / 深色主题无缝切换。</p>
+  </div>
+
+  <div class="bento-card screens-card reveal">
+    <div class="screens-toolbar">
+      <h4>实机界面预览</h4>
+      <div class="screen-tabs" id="screenTabs">
+        <button class="screen-tab active" data-key="dashboard-light">首页看板 · 浅色</button>
+        <button class="screen-tab" data-key="dashboard-dark">首页看板 · 深色</button>
+        <button class="screen-tab" data-key="about-light">系统信息</button>
+        <button class="screen-tab" data-key="password-lock">密码保护</button>
+      </div>
+    </div>
+
+    <div class="screen-stage" id="screenStage">
+      <img id="screenImage" src="../assets/dashboard-light.png" alt="PickOS 界面预览"
+           onerror="this.style.display='none';document.getElementById('screenFallback').style.display='block';" />
+      <div class="screen-fallback" id="screenFallback" style="display:none">
+        暂未找到 <code>../assets/</code> 下的界面图片。请确认仓库根目录 <code>assets/</code> 已上传对应截图/GIF。
+      </div>
+    </div>
+    <div class="screen-caption" id="screenCaption">
+      沉浸式首页看板：集成便签、高考倒计时、硬件监控与积分统计
+    </div>
+  </div>
+</section>
+
+<!-- FAQ（新版 README 新增常见问题） -->
+<section class="faq-section" id="faq">
+  <div class="section-head reveal">
+    <h3>安装之前，你可能想先确认</h3>
+    <p>关于数据迁移、Windows 提示、杀毒误报与隐私的说明</p>
+  </div>
+
+  <div class="faq-list">
+    <details class="faq-item reveal" open>
+      <summary>换电脑了，怎么把数据迁移过去？</summary>
+      <div class="faq-body">
+        直接把你旧电脑上整个 <code>user</code> 文件夹（包含所有名单、成绩、积分与配置）复制到新电脑的 PickOS 目录下即可。
+      </div>
+    </details>
+
+    <details class="faq-item reveal">
+      <summary>为什么 Windows 会弹出“已保护你的电脑”拦截提示？</summary>
+      <div class="faq-body">
+        由于本软件由个人开源开发，尚未购买商业数字签名证书，Windows Defender SmartScreen 可能会将新发布的文件识别为“未知发布者”。<br><br>
+        <strong>解决办法：</strong>在弹窗中点击 <strong>“更多信息”</strong>，然后点击 <strong>“仍要运行”</strong> 即可。未来版本正在尝试接入 <a href="https://signpath.org/" target="_blank" rel="noopener" style="color:var(--blue)">SignPath Foundation</a> 免费开源签名。
+        <div class="faq-shots">
+          <figure>
+            <img src="../assets/smartscreen-1.png" alt="第一步：点击更多信息" onerror="this.parentElement.style.display='none'" />
+            <figcaption>第一步：点击“更多信息”</figcaption>
+          </figure>
+          <figure>
+            <img src="../assets/smartscreen-2.png" alt="第二步：点击仍要运行" onerror="this.parentElement.style.display='none'" />
+            <figcaption>第二步：点击“仍要运行”</figcaption>
+          </figure>
+        </div>
+      </div>
+    </details>
+
+    <details class="faq-item reveal">
+      <summary>为什么杀毒软件（如 360、火绒）会误报？</summary>
+      <div class="faq-body">
+        本软件通过开源代码和 PyQt6 打包，无任何恶意行为。由于打包工具和缺乏商业签名的特性，部分严格的杀毒软件可能会误报。如遇此情况，请在杀毒软件中将本软件添加为信任。
+      </div>
+    </details>
+
+    <details class="faq-item reveal">
+      <summary>软件需要联网吗？会泄露学生隐私吗？</summary>
+      <div class="faq-body">
+        完全离线运行。除了你主动点击“检查更新”时会访问 GitHub 接口外，软件没有任何网络请求，所有数据仅保存在本地电脑中。
+      </div>
+    </details>
   </div>
 </section>
 
@@ -816,20 +1112,25 @@
 <section class="download-section" id="download">
   <div class="reveal">
     <h2>现在就把 PickOS 装到电脑上</h2>
-    <p>Windows 10 / 11 · 免费开源 GPLv3 · 完全离线运行</p>
+    <p>Windows 10 / 11 · macOS / Linux 源码运行 · 免费开源 GPLv3 · 完全离线</p>
     <a class="cta-main magnetic" href="https://github.com/wuweijia-star/PickOS/releases/latest" target="_blank" rel="noopener">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
       获取最新 Windows 安装包
     </a>
-    <div class="download-note">文件名示例：PickOS_Setup_vX.Y.Z_win64.exe · 实际以 Releases 页面为准</div>
+    <div class="download-note">
+      文件名示例：PickOS_Setup_vX.Y.Z_win64.exe · 实际以 Releases 页面为准<br>
+      安装无需管理员权限，升级不会删除 <code>user</code> 数据文件夹
+    </div>
   </div>
 </section>
 
 <footer>
-  PickOS · Copyright © 2026 wuweijia-star · GPLv3 ·
+  PickOS · Copyright © 2026 wuweijia-star · GPLv3<br>
   <a href="https://github.com/wuweijia-star/PickOS" target="_blank" rel="noopener">GitHub</a> ·
   <a href="https://github.com/wuweijia-star/PickOS/blob/main/EULA.md" target="_blank" rel="noopener">用户协议</a> ·
-  <a href="https://github.com/wuweijia-star/PickOS/blob/main/PRIVACY.md" target="_blank" rel="noopener">隐私政策</a>
+  <a href="https://github.com/wuweijia-star/PickOS/blob/main/PRIVACY.md" target="_blank" rel="noopener">隐私政策</a> ·
+  <a href="https://github.com/wuweijia-star/PickOS/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">贡献指南</a> ·
+  <a href="https://github.com/wuweijia-star/PickOS/blob/main/SECURITY.md" target="_blank" rel="noopener">安全策略</a>
 </footer>
 
 <script>
@@ -855,7 +1156,7 @@
   }
   animateCursor();
 
-  document.querySelectorAll('a, button, .bento-card, .reason-btn, .magnetic').forEach(el => {
+  document.querySelectorAll('a, button, summary, .bento-card, .reason-btn, .magnetic, .screen-tab').forEach(el => {
     el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
     el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
   });
@@ -873,15 +1174,15 @@
     });
   });
 
-  /* 2. 右侧 3D 主视觉鼠标视差 */
+  /* 2. 右侧主视觉鼠标视差 */
   const visualCard = document.getElementById('visualCard');
   window.addEventListener('mousemove', (e) => {
     const nx = (e.clientX / window.innerWidth - 0.5) * 2;
     const ny = (e.clientY / window.innerHeight - 0.5) * 2;
-    visualCard.style.transform = `rotateY(${nx * 9}deg) rotateX(${-ny * 9}deg) translateZ(0)`;
+    visualCard.style.transform = `rotateY(${nx * 8}deg) rotateX(${-ny * 8}deg) translateZ(0)`;
   });
 
-  /* 3. 首屏滚动景深模糊淡出（复刻截图 3 的失焦过渡） */
+  /* 3. 首屏滚动景深模糊淡出 */
   const heroCopy = document.getElementById('heroCopy');
   const heroVisual = document.querySelector('.hero-visual');
   const scrollHint = document.querySelector('.scroll-hint');
@@ -908,7 +1209,6 @@
     }
     if (scrollHint) scrollHint.style.opacity = Math.max(0, 1 - progress * 2.2);
 
-    // 第二屏进入时从模糊到清晰
     const rect = manifestoInner.getBoundingClientRect();
     const mProgress = Math.min(Math.max(1 - (rect.top - vh * 0.18) / (vh * 0.62), 0), 1);
     manifestoInner.style.opacity = String(0.18 + mProgress * 0.82);
@@ -926,7 +1226,7 @@
         io.unobserve(entry.target);
       }
     });
-  }, { threshold: 0.16 });
+  }, { threshold: 0.14 });
   document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
   /* 5. Bento 卡片鼠标聚光灯 */
@@ -981,6 +1281,63 @@
     if (!stu) return;
     stu.score += Number(delta);
     renderLeaderboard(name);
+  });
+
+  /* 7. 界面展示切换（同步新版 README 截图） */
+  const screenMap = {
+    'dashboard-light': {
+      src: '../assets/dashboard-light.png',
+      caption: '沉浸式首页看板 · 浅色模式：便签、高考倒计时、硬件监控与积分统计'
+    },
+    'dashboard-dark': {
+      src: '../assets/dashboard-dark.png',
+      caption: '沉浸式首页看板 · 深色模式：支持浅色 / 深色无缝切换'
+    },
+    'about-light': {
+      src: '../assets/about-light.png',
+      caption: '系统信息：完善的版本信息、设备运行时间监控与开源许可展示'
+    },
+    'password-lock': {
+      src: '../assets/password-lock.gif',
+      caption: '密码保护：支持密码验证，结合 U 盘智能解锁保护学生数据'
+    }
+  };
+
+  const screenImage = document.getElementById('screenImage');
+  const screenFallback = document.getElementById('screenFallback');
+  const screenCaption = document.getElementById('screenCaption');
+
+  document.getElementById('screenTabs').addEventListener('click', (e) => {
+    const btn = e.target.closest('.screen-tab');
+    if (!btn) return;
+    const key = btn.dataset.key;
+    const item = screenMap[key];
+    if (!item) return;
+
+    document.querySelectorAll('.screen-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    screenFallback.style.display = 'none';
+    screenImage.style.display = 'block';
+    screenImage.style.opacity = '0';
+    screenImage.style.transform = 'scale(0.985)';
+
+    screenImage.onload = () => {
+      screenImage.style.opacity = '1';
+      screenImage.style.transform = 'scale(1)';
+    };
+    screenImage.onerror = () => {
+      screenImage.style.display = 'none';
+      screenFallback.style.display = 'block';
+    };
+    screenImage.src = item.src;
+    screenImage.alt = item.caption;
+    screenCaption.textContent = item.caption;
+
+    if (screenImage.complete && screenImage.naturalWidth > 0) {
+      screenImage.style.opacity = '1';
+      screenImage.style.transform = 'scale(1)';
+    }
   });
 })();
 </script>
