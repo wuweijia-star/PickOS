@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PickOS — 班级积分与成绩，又轻松了一点</title>
 <meta name="description" content="PickOS 是一款完全离线的班级积分与成绩管理工具，面向中学班主任与班干部。数据保存在本机，安装免管理员权限，支持 Windows / macOS / Linux。">
-<link rel="icon" href="../assets/logo.png" type="image/png">
+<link rel="icon" href="assets/logo.png" type="image/png">
 <style>
   :root {
     --bg: #f8faff;
@@ -18,6 +18,7 @@
     --line: rgba(15, 23, 42, 0.07);
     --radius: 24px;
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -363,7 +364,7 @@
     height: 100%;
     object-fit: contain;
     filter: drop-shadow(0 18px 28px rgba(0, 88, 224, 0.22));
-    transition: transform 0.35s var(--ease);
+    transition: transform 0.35s var(--spring);
   }
   .logo-stage:hover .logo-main {
     transform: scale(1.04);
@@ -547,7 +548,7 @@
     padding: 10px 12px;
     border-radius: 14px;
     background: #f8faff;
-    transition: transform 0.35s var(--ease), background 0.25s ease;
+    transition: transform 0.35s var(--spring), background 0.25s ease;
   }
   .rank-badge {
     width: 28px; height: 28px;
@@ -573,7 +574,7 @@
     color: var(--blue);
     min-width: 34px;
     text-align: right;
-    transition: transform 0.25s var(--ease);
+    transition: transform 0.25s var(--spring);
   }
   .score-num.bump { transform: scale(1.28); }
 
@@ -595,7 +596,7 @@
     border-radius: 24px;
     padding: 28px;
     overflow: hidden;
-    transition: transform 0.35s var(--ease), border-color 0.25s ease, box-shadow 0.3s ease;
+    transition: transform 0.35s var(--spring), border-color 0.25s ease, box-shadow 0.3s ease;
     backdrop-filter: blur(12px);
   }
   .bento-card::before {
@@ -663,21 +664,77 @@
     border-radius: 22px;
     padding: 24px 26px;
     backdrop-filter: blur(14px);
-    transition: transform 0.3s var(--ease), border-color 0.25s ease, box-shadow 0.3s ease;
+    transition: transform 0.35s var(--spring), border-color 0.25s ease, box-shadow 0.3s ease;
   }
   .release-card:hover {
     transform: translateY(-2px);
     border-color: rgba(0, 102, 255, 0.22);
     box-shadow: 0 16px 38px rgba(15, 23, 42, 0.06);
   }
-  .release-top {
+  .release-card.is-open {
+    border-color: rgba(0, 102, 255, 0.28);
+    box-shadow: 0 16px 38px rgba(15, 23, 42, 0.06);
+  }
+
+  .release-card summary {
+    list-style: none;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-bottom: 12px;
+    gap: 16px;
+    cursor: inherit;
   }
+  .release-card summary::-webkit-details-marker { display: none; }
+
+  /* 通用 Q 弹展开容器 */
+  .accordion-panel {
+    height: 0;
+    overflow: hidden;
+    transition: height 0.6s cubic-bezier(0.22, 1.28, 0.36, 1);
+    will-change: height;
+  }
+  .accordion-inner {
+    transform: translateY(-10px) scale(0.97);
+    opacity: 0;
+    transition:
+      transform 0.62s var(--spring),
+      opacity 0.32s ease;
+    will-change: transform, opacity;
+  }
+  details.is-open > .accordion-panel > .accordion-inner {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+
+  /* 右侧 + → × 回弹旋转 */
+  .release-card summary::after,
+  .faq-item summary::after {
+    content: "+";
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: rgba(0, 102, 255, 0.08);
+    color: var(--blue);
+    font-size: 1.25rem;
+    line-height: 1;
+    flex-shrink: 0;
+    transform: rotate(0deg) scale(1);
+    transition:
+      transform 0.58s cubic-bezier(0.34, 1.78, 0.64, 1),
+      background 0.22s ease,
+      color 0.22s ease;
+  }
+
+  .release-card.is-open summary::after,
+  .faq-item.is-open summary::after {
+    content: "+";
+    transform: rotate(45deg) scale(1.08);
+    background: var(--blue);
+    color: #fff;
+  }
+
   .release-meta {
     display: flex;
     align-items: center;
@@ -707,10 +764,11 @@
     font-size: 0.82rem;
     color: var(--muted);
   }
-  .release-link {
-    font-size: 0.84rem;
-    color: var(--blue);
-    font-weight: 600;
+
+  .release-content {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(15, 23, 42, 0.06);
   }
   .release-title {
     font-size: 1.08rem;
@@ -723,6 +781,17 @@
     line-height: 1.75;
     white-space: pre-line;
   }
+  .release-actions {
+    margin-top: 12px;
+    display: flex;
+    justify-content: flex-end;
+  }
+  .release-link {
+    font-size: 0.84rem;
+    color: var(--blue);
+    font-weight: 600;
+  }
+
   .changelog-more {
     text-align: center;
     margin-top: 26px;
@@ -739,12 +808,13 @@
     font-size: 0.9rem;
     font-weight: 600;
     background: rgba(255, 255, 255, 0.72);
-    transition: all 0.2s ease;
+    transition: all 0.25s var(--spring);
   }
   .btn-ghost:hover {
     background: var(--blue);
     color: #fff;
     border-color: var(--blue);
+    transform: translateY(-1px);
   }
 
   /* FAQ */
@@ -763,9 +833,9 @@
     border-radius: 18px;
     backdrop-filter: blur(12px);
     overflow: hidden;
-    transition: border-color 0.25s ease, box-shadow 0.3s ease;
+    transition: transform 0.35s var(--spring), border-color 0.25s ease, box-shadow 0.3s ease;
   }
-  .faq-item[open] {
+  .faq-item.is-open {
     border-color: rgba(0, 102, 255, 0.28);
     box-shadow: 0 16px 36px rgba(15, 23, 42, 0.06);
   }
@@ -778,25 +848,10 @@
     align-items: center;
     justify-content: space-between;
     gap: 16px;
+    cursor: inherit;
   }
   .faq-item summary::-webkit-details-marker { display: none; }
-  .faq-item summary::after {
-    content: "+";
-    width: 26px; height: 26px;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    background: rgba(0, 102, 255, 0.08);
-    color: var(--blue);
-    font-size: 1.1rem;
-    flex-shrink: 0;
-    transition: transform 0.25s var(--ease), background 0.2s ease;
-  }
-  .faq-item[open] summary::after {
-    content: "−";
-    background: var(--blue);
-    color: #fff;
-  }
+
   .faq-body {
     padding: 0 22px 20px;
     color: var(--muted);
@@ -912,7 +967,7 @@
 <header class="nav">
   <a class="brand" href="#">
     <img
-      src="../assets/logo.png"
+      src="assets/logo.png"
       alt="PickOS Logo"
       class="brand-logo"
       onerror="this.style.display='none';this.nextElementSibling.style.display='grid';"
@@ -958,7 +1013,7 @@
 
       <div class="logo-stage" id="logoStage">
         <img
-          src="../assets/logo.png"
+          src="assets/logo.png"
           alt="PickOS 图标"
           class="logo-main"
           onerror="document.getElementById('logoStage').style.display='none';document.getElementById('fallbackVisual').style.display='block';"
@@ -1075,7 +1130,7 @@
   </div>
 </section>
 
-<!-- 更新日志 -->
+<!-- 更新日志：默认收起，Q 弹展开 -->
 <section class="changelog-section" id="changelog">
   <div class="section-head reveal">
     <h3>更新日志</h3>
@@ -1083,16 +1138,20 @@
   </div>
 
   <div class="changelog-list" id="changelogList">
-    <div class="release-card reveal">
-      <div class="release-top">
+    <details class="release-card reveal">
+      <summary>
         <div class="release-meta">
           <span class="release-version">正在读取</span>
           <span class="release-date">正在从 GitHub Releases 获取最新版本…</span>
         </div>
+      </summary>
+      <div class="accordion-panel">
+        <div class="accordion-inner release-content">
+          <div class="release-title">PickOS 版本更新</div>
+          <div class="release-body">若网络受限，将自动展示内置更新记录。</div>
+        </div>
       </div>
-      <div class="release-title">PickOS 版本更新</div>
-      <div class="release-body">若网络受限，将自动展示内置更新记录。</div>
-    </div>
+    </details>
   </div>
 
   <div class="changelog-more reveal">
@@ -1102,7 +1161,7 @@
   </div>
 </section>
 
-<!-- FAQ -->
+<!-- FAQ：全部默认收起，Q 弹展开 -->
 <section class="faq-section" id="faq">
   <div class="section-head reveal">
     <h3>安装之前，你可能想先确认</h3>
@@ -1110,42 +1169,50 @@
   </div>
 
   <div class="faq-list">
-    <details class="faq-item reveal" open>
+    <details class="faq-item reveal">
       <summary>换电脑了，怎么把数据迁移过去？</summary>
-      <div class="faq-body">
-        直接把你旧电脑上整个 <code>user</code> 文件夹（包含所有名单、成绩、积分与配置）复制到新电脑的 PickOS 目录下即可。
+      <div class="accordion-panel">
+        <div class="accordion-inner faq-body">
+          直接把你旧电脑上整个 <code>user</code> 文件夹（包含所有名单、成绩、积分与配置）复制到新电脑的 PickOS 目录下即可。
+        </div>
       </div>
     </details>
 
     <details class="faq-item reveal">
       <summary>为什么 Windows 会弹出“已保护你的电脑”拦截提示？</summary>
-      <div class="faq-body">
-        由于本软件由个人开源开发，尚未购买商业数字签名证书，Windows Defender SmartScreen 可能会将新发布的文件识别为“未知发布者”。<br><br>
-        <strong>解决办法：</strong>在弹窗中点击 <strong>“更多信息”</strong>，然后点击 <strong>“仍要运行”</strong> 即可。未来版本正在尝试接入 <a href="https://signpath.org/" target="_blank" rel="noopener" style="color:var(--blue)">SignPath Foundation</a> 免费开源签名。
-        <div class="faq-shots">
-          <figure>
-            <img src="../assets/smartscreen-1.png" alt="第一步：点击更多信息" onerror="this.parentElement.style.display='none'" />
-            <figcaption>第一步：点击“更多信息”</figcaption>
-          </figure>
-          <figure>
-            <img src="../assets/smartscreen-2.png" alt="第二步：点击仍要运行" onerror="this.parentElement.style.display='none'" />
-            <figcaption>第二步：点击“仍要运行”</figcaption>
-          </figure>
+      <div class="accordion-panel">
+        <div class="accordion-inner faq-body">
+          由于本软件由个人开源开发，尚未购买商业数字签名证书，Windows Defender SmartScreen 可能会将新发布的文件识别为“未知发布者”。<br><br>
+          <strong>解决办法：</strong>在弹窗中点击 <strong>“更多信息”</strong>，然后点击 <strong>“仍要运行”</strong> 即可。未来版本正在尝试接入 <a href="https://signpath.org/" target="_blank" rel="noopener" style="color:var(--blue)">SignPath Foundation</a> 免费开源签名。
+          <div class="faq-shots">
+            <figure>
+              <img src="../assets/smartscreen-1.png" alt="第一步：点击更多信息" onerror="this.parentElement.style.display='none'" />
+              <figcaption>第一步：点击“更多信息”</figcaption>
+            </figure>
+            <figure>
+              <img src="../assets/smartscreen-2.png" alt="第二步：点击仍要运行" onerror="this.parentElement.style.display='none'" />
+              <figcaption>第二步：点击“仍要运行”</figcaption>
+            </figure>
+          </div>
         </div>
       </div>
     </details>
 
     <details class="faq-item reveal">
       <summary>为什么杀毒软件（如 360、火绒）会误报？</summary>
-      <div class="faq-body">
-        本软件通过开源代码和 PyQt6 打包，无任何恶意行为。由于打包工具和缺乏商业签名的特性，部分严格的杀毒软件可能会误报。如遇此情况，请在杀毒软件中将本软件添加为信任。
+      <div class="accordion-panel">
+        <div class="accordion-inner faq-body">
+          本软件通过开源代码和 PyQt6 打包，无任何恶意行为。由于打包工具和缺乏商业签名的特性，部分严格的杀毒软件可能会误报。如遇此情况，请在杀毒软件中将本软件添加为信任。
+        </div>
       </div>
     </details>
 
     <details class="faq-item reveal">
       <summary>软件需要联网吗？会泄露学生隐私吗？</summary>
-      <div class="faq-body">
-        完全离线运行。除了你主动点击“检查更新”时会访问 GitHub 接口外，软件没有任何网络请求，所有数据仅保存在本地电脑中。
+      <div class="accordion-panel">
+        <div class="accordion-inner faq-body">
+          完全离线运行。除了你主动点击“检查更新”时会访问 GitHub 接口外，软件没有任何网络请求，所有数据仅保存在本地电脑中。
+        </div>
       </div>
     </details>
   </div>
@@ -1200,10 +1267,15 @@
   }
   animateCursor();
 
-  document.querySelectorAll('a, button, summary, .bento-card, .reason-btn, .magnetic').forEach(el => {
-    el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
-    el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
-  });
+  function bindCursorHover(root = document) {
+    root.querySelectorAll('a, button, summary, .bento-card, .reason-btn, .magnetic').forEach(el => {
+      if (el.dataset.cursorBound) return;
+      el.dataset.cursorBound = '1';
+      el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+      el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+    });
+  }
+  bindCursorHover();
 
   document.querySelectorAll('.magnetic').forEach(btn => {
     btn.addEventListener('mousemove', (e) => {
@@ -1330,7 +1402,91 @@
     renderLeaderboard(name);
   });
 
-  /* 7. 更新日志：读取 GitHub Releases，失败则展示内置记录 */
+  /* 7. Q 弹折叠：统一处理更新日志与 FAQ */
+  function animateAccordion(details) {
+    const panel = details.querySelector(':scope > .accordion-panel');
+    if (!panel) return;
+
+    if (details._animTimer) {
+      clearTimeout(details._animTimer);
+      details._animTimer = null;
+    }
+
+    const isOpen = details.classList.contains('is-open');
+
+    if (!isOpen) {
+      // 展开
+      details.open = true;
+      details.classList.add('is-open');
+
+      const startHeight = panel.getBoundingClientRect().height;
+      panel.style.height = startHeight + 'px';
+
+      // 强制回流，保证从 0 或当前高度开始过渡
+      void panel.offsetHeight;
+
+      const targetHeight = panel.scrollHeight;
+      panel.style.height = targetHeight + 'px';
+
+      const onEnd = (e) => {
+        if (e.propertyName !== 'height') return;
+        panel.removeEventListener('transitionend', onEnd);
+        if (details.classList.contains('is-open')) {
+          panel.style.height = 'auto';
+        }
+      };
+      panel.addEventListener('transitionend', onEnd);
+
+      // 兜底
+      details._animTimer = setTimeout(() => {
+        if (details.classList.contains('is-open')) {
+          panel.style.height = 'auto';
+        }
+      }, 700);
+    } else {
+      // 收起
+      const currentHeight = panel.getBoundingClientRect().height;
+      panel.style.height = currentHeight + 'px';
+
+      void panel.offsetHeight;
+
+      details.classList.remove('is-open');
+      panel.style.height = '0px';
+
+      const onEnd = (e) => {
+        if (e.propertyName !== 'height') return;
+        panel.removeEventListener('transitionend', onEnd);
+        if (!details.classList.contains('is-open')) {
+          details.open = false;
+          panel.style.height = '';
+        }
+      };
+      panel.addEventListener('transitionend', onEnd);
+
+      details._animTimer = setTimeout(() => {
+        if (!details.classList.contains('is-open')) {
+          details.open = false;
+          panel.style.height = '';
+        }
+      }, 700);
+    }
+  }
+
+  // 点击 summary 接管默认行为
+  document.addEventListener('click', (e) => {
+    const summary = e.target.closest('summary');
+    if (!summary) return;
+
+    const details = summary.closest('details.release-card, details.faq-item');
+    if (!details) return;
+
+    e.preventDefault();
+    animateAccordion(details);
+  });
+
+  // 键盘 Enter / Space 由原生 summary 触发 click，上面已接管
+
+  /* 8. 更新日志：读取 GitHub Releases，默认收起 */
   const changelogList = document.getElementById('changelogList');
   const fallbackReleases = [
     {
@@ -1383,7 +1539,22 @@
 
   function renderReleases(list) {
     if (!Array.isArray(list) || !list.length) {
-      changelogList.innerHTML = '<div class="release-card"><div class="release-body">暂无更新记录。</div></div>';
+      changelogList.innerHTML = `
+        <details class="release-card reveal">
+          <summary>
+            <div class="release-meta">
+              <span class="release-version">暂无记录</span>
+            </div>
+          </summary>
+          <div class="accordion-panel">
+            <div class="accordion-inner release-content">
+              <div class="release-body">暂无更新记录。</div>
+            </div>
+          </div>
+        </details>
+      `;
+      observeReveals();
+      bindCursorHover(changelogList);
       return;
     }
 
@@ -1395,22 +1566,29 @@
       const url = rel.html_url || 'https://github.com/wuweijia-star/PickOS/releases';
 
       return `
-        <article class="release-card reveal">
-          <div class="release-top">
+        <details class="release-card reveal">
+          <summary>
             <div class="release-meta">
               <span class="release-version">${version}</span>
               ${index === 0 ? '<span class="release-badge-latest">最新</span>' : ''}
               ${date ? `<span class="release-date">${date}</span>` : ''}
             </div>
-            <a class="release-link" href="${escapeHtml(url)}" target="_blank" rel="noopener">查看详情 ↗</a>
+          </summary>
+          <div class="accordion-panel">
+            <div class="accordion-inner release-content">
+              <div class="release-title">${title}</div>
+              <div class="release-body">${body}</div>
+              <div class="release-actions">
+                <a class="release-link" href="${escapeHtml(url)}" target="_blank" rel="noopener">查看详情 ↗</a>
+              </div>
+            </div>
           </div>
-          <div class="release-title">${title}</div>
-          <div class="release-body">${body}</div>
-        </article>
+        </details>
       `;
     }).join('');
 
     observeReveals();
+    bindCursorHover(changelogList);
   }
 
   renderReleases(fallbackReleases);
