@@ -416,15 +416,67 @@
   }
   .decode-char.locked-blue { color: var(--blue); }
 
-  /* 橡皮筋文字 */
+  /* 橡皮筋文字（二维弹性） */
   .elastic-char {
     display: inline-block;
-    transform-origin: 50% 0%;
+    transform-origin: 50% 50%;
     will-change: transform;
     user-select: none;
     -webkit-user-select: none;
     touch-action: none;
     pointer-events: auto;
+  }
+
+  /* 可拖拽框：主体不动，只动边框层 */
+  .elastic-drag-box {
+    position: relative;
+    touch-action: pan-y;
+  }
+
+  .elastic-drag-box > .elastic-frame {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 1px solid rgba(0, 102, 255, 0.32);
+    pointer-events: none;
+    opacity: 0;
+    transform-origin: 50% 50%;
+    will-change: transform, opacity;
+    transition: opacity 0.18s ease;
+    z-index: 6;
+  }
+
+  .elastic-drag-box.is-elastic-dragging {
+    z-index: 80;
+    overflow: visible !important;
+    box-shadow: 0 26px 60px rgba(15, 23, 42, 0.14) !important;
+    will-change: transform;
+  }
+
+  /* 拖动时主体跟手移动，原地留下一个模糊的占位边框（挂在 body 上，fixed 定位，不随主体位移） */
+  .elastic-frame-anchor {
+    position: fixed;
+    border: 1.5px dashed rgba(0, 102, 255, 0.45);
+    border-radius: 14px;
+    background: rgba(0, 102, 255, 0.04);
+    box-shadow: 0 10px 30px rgba(0, 102, 255, 0.08);
+    pointer-events: none;
+    opacity: 0;
+    filter: blur(4px);
+    z-index: 70;
+    will-change: opacity, filter;
+    transition: opacity 0.22s ease;
+  }
+
+  .elastic-frame-anchor.is-ghost-visible {
+    opacity: 1;
+    transition: none;
+  }
+
+  body.is-box-dragging,
+  body.is-box-dragging * {
+    user-select: none !important;
+    -webkit-user-select: none !important;
   }
 
   .hero-sub {
@@ -1114,6 +1166,46 @@
     transition: transform 0.5s cubic-bezier(0.34, 1.6, 0.64, 1), border-color 0.25s ease, box-shadow 0.3s ease;
     backdrop-filter: blur(12px);
   }
+
+  /* 其它框的鼠标感应渐变 */
+  .demo-shell,
+  .score-compare,
+  .leaderboard,
+  .demo-controls,
+  .release-card,
+  .faq-item {
+    position: relative;
+  }
+
+  .demo-shell::before,
+  .score-compare::before,
+  .leaderboard::before,
+  .demo-controls::before,
+  .release-card::before,
+  .faq-item::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      360px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(0, 102, 255, 0.10),
+      transparent 65%
+    );
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+  }
+
+  .demo-shell:hover::before,
+  .score-compare:hover::before,
+  .leaderboard:hover::before,
+  .demo-controls:hover::before,
+  .release-card:hover::before,
+  .faq-item:hover::before {
+    opacity: 1;
+  }
+
   .bento-card::before {
     content: "";
     position: absolute;
@@ -2703,14 +2795,32 @@
   }
   observeReveals();
 
-  /* 8. 聚光 */
-  document.querySelectorAll('.bento-card, .score-card').forEach(card => {
-    card.addEventListener('mousemove', (e) => {
-      const r = card.getBoundingClientRect();
-      card.style.setProperty('--mx', `${e.clientX - r.left}px`);
-      card.style.setProperty('--my', `${e.clientY - r.top}px`);
+  /* 8. 卡片聚光（覆盖所有带渐变的框） */
+  const GLOW_SELECTOR = [
+    '.bento-card',
+    '.score-card',
+    '.demo-shell',
+    '.score-compare',
+    '.leaderboard',
+    '.demo-controls',
+    '.release-card',
+    '.faq-item'
+  ].join(',');
+
+  function bindGlow(root = document) {
+    root.querySelectorAll(GLOW_SELECTOR).forEach(card => {
+      if (card.dataset.glowBound) return;
+      card.dataset.glowBound = '1';
+
+      card.addEventListener('mousemove', (e) => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+        card.style.setProperty('--my', `${e.clientY - r.top}px`);
+      });
     });
-  });
+  }
+
+  bindGlow();
 
   /* 9. 排行榜 */
   const students = [
@@ -3390,6 +3500,8 @@
 
     observeReveals();
     bindCursorHover(changelogList);
+    bindGlow(changelogList);
+    changelogList.querySelectorAll('.release-card').forEach(el => requestAnimationFrame(() => makeElasticBox(el)));
   }
 
   renderReleases(fallbackReleases);
@@ -3408,23 +3520,34 @@
     })
     .catch(() => {});
 
-  /* 13. 橡皮筋文字：拆字符 + 阻尼10弹簧 */
+    /* 13. 橡皮筋文字：二维任意方向拖动 + 阻尼10弹簧回弹 */
   const elasticGroups = [];
   let activeElastic = null;
   let elasticRaf = null;
   let elasticLast = 0;
 
+  const ELASTIC = {
+    maxStretch: 1.2,     // 最大拉伸 1 + 1.2 = 2.2 倍
+    crossSquash: 0.28,   // 垂直方向压缩比例
+    stiffness: 320,
+    damping: 10,         // 你要的阻尼 10
+    maxMoveFactor: 1.1,  // 拖动位移最多约 1.1 个字号
+    falloffFactor: 3.1   // 相邻字符影响半径 ≈ 字号 * 3.1
+  };
+
   function registerElasticChars(chars, root) {
     if (!chars || !chars.length) return null;
+
     const group = {
       root,
       chars: chars.map(el => ({
         el,
-        sy: 1,
-        vy: 0,
-        targetSy: 1
+        x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0,
+        stretch: 0, vstretch: 0, tstretch: 0,
+        ux: 0, uy: 1
       }))
     };
+
     elasticGroups.push(group);
 
     chars.forEach((el, index) => {
@@ -3437,25 +3560,45 @@
     return group;
   }
 
-  function updateElasticTargets(clientY) {
+  function updateElasticTargets(clientX, clientY) {
     if (!activeElastic) return;
-    const { group, index, startY, baseHeight, centers, falloff } = activeElastic;
+    const { group, index, startX, startY, baseSize, centers, falloff } = activeElastic;
 
-    const maxAmount = 1.2; // 2.2 - 1
-    const maxDy = baseHeight * 1.25 * maxAmount;
-    const rawDy = Math.max(0, clientY - startY);
-    const dy = Math.min(rawDy, maxDy); // 到极限后固定，不再随抖动变化
-    const amount = dy / (baseHeight * 1.25);
-    const maxScale = 1 + amount;
+    const dx = clientX - startX;
+    const dy = clientY - startY;
+    const len = Math.hypot(dx, dy);
+
+    if (len > 0.5) {
+      activeElastic.ux = dx / len;
+      activeElastic.uy = dy / len;
+    }
+
+    const ux = activeElastic.ux;
+    const uy = activeElastic.uy;
+
+    const maxMove = baseSize * ELASTIC.maxMoveFactor;
+    const moveDist = Math.min(len, maxMove);
+    const amount = Math.min(ELASTIC.maxStretch, len / (baseSize * 1.15));
 
     group.chars.forEach((ch, i) => {
-      const dist = Math.abs(centers[i] - centers[index]);
+      const dist = Math.hypot(
+        centers[i].x - centers[index].x,
+        centers[i].y - centers[index].y
+      );
       const factor = Math.exp(-dist / falloff);
-      const newTarget = 1 + (maxScale - 1) * factor;
 
-      // 死区：微小变化不更新 target，避免极限处持续抖动
-      if (Math.abs(newTarget - ch.targetSy) > 0.002) {
-        ch.targetSy = newTarget;
+      const newTx = ux * moveDist * factor;
+      const newTy = uy * moveDist * factor;
+      const newTs = amount * factor;
+
+      // 死区：避免按住不动或拉到极限时目标值持续抖动
+      if (Math.abs(newTx - ch.tx) > 0.02) ch.tx = newTx;
+      if (Math.abs(newTy - ch.ty) > 0.02) ch.ty = newTy;
+      if (Math.abs(newTs - ch.tstretch) > 0.0015) ch.tstretch = newTs;
+
+      if (factor > 0.015) {
+        ch.ux = ux;
+        ch.uy = uy;
       }
     });
   }
@@ -3463,18 +3606,25 @@
   function onElasticPointerMove(e) {
     if (!activeElastic) return;
     if (e.cancelable) e.preventDefault();
-    updateElasticTargets(e.clientY);
+    updateElasticTargets(e.clientX, e.clientY);
     ensureElasticLoop();
   }
 
   function endElasticDrag() {
     if (!activeElastic) return;
+
     const group = activeElastic.group;
-    group.chars.forEach(ch => { ch.targetSy = 1; });
+    group.chars.forEach(ch => {
+      ch.tx = 0;
+      ch.ty = 0;
+      ch.tstretch = 0;
+    });
+
     activeElastic = null;
     window.removeEventListener('pointermove', onElasticPointerMove);
     window.removeEventListener('pointerup', endElasticDrag);
     window.removeEventListener('pointercancel', endElasticDrag);
+
     ensureElasticLoop();
   }
 
@@ -3487,23 +3637,28 @@
 
     const centers = group.chars.map(ch => {
       const r = ch.el.getBoundingClientRect();
-      return r.left + r.width / 2;
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
     });
 
     const fs = parseFloat(getComputedStyle(group.chars[index].el).fontSize) || 40;
-    const baseHeight = fs * 1.05;
 
     activeElastic = {
       group,
       index,
+      startX: e.clientX,
       startY: e.clientY,
-      baseHeight,
-      falloff: Math.max(120, fs * 3.1),
-      centers
+      baseSize: fs,
+      falloff: Math.max(120, fs * ELASTIC.falloffFactor),
+      centers,
+      ux: 0,
+      uy: 1
     };
 
-    group.chars.forEach(ch => { ch.targetSy = 1; });
-    updateElasticTargets(e.clientY);
+    group.chars.forEach(ch => {
+      ch.tx = 0;
+      ch.ty = 0;
+      ch.tstretch = 0;
+    });
 
     window.addEventListener('pointermove', onElasticPointerMove, { passive: false });
     window.addEventListener('pointerup', endElasticDrag);
@@ -3512,9 +3667,36 @@
     ensureElasticLoop();
   }
 
+  function renderElasticChar(ch) {
+    const nearZero =
+      Math.abs(ch.x) < 0.02 &&
+      Math.abs(ch.y) < 0.02 &&
+      Math.abs(ch.stretch) < 0.0015;
+
+    if (nearZero) {
+      if (ch.el.style.transform) ch.el.style.transform = '';
+      return;
+    }
+
+    const c = ch.ux;
+    const s = ch.uy;
+    const sAlong = 1 + ch.stretch;
+    const sCross = 1 - ch.stretch * ELASTIC.crossSquash;
+
+    // R(θ) * diag(sAlong, sCross) * R(-θ)
+    const a = c * c * sAlong + s * s * sCross;
+    const b = c * s * (sAlong - sCross);
+    const d = s * s * sAlong + c * c * sCross;
+
+    ch.el.style.transform =
+      `translate3d(${ch.x.toFixed(2)}px, ${ch.y.toFixed(2)}px, 0) ` +
+      `matrix(${a.toFixed(4)}, ${b.toFixed(4)}, ${b.toFixed(4)}, ${d.toFixed(4)}, 0, 0)`;
+  }
+
   function elasticTick(now) {
     elasticRaf = null;
     if (!elasticLast) elasticLast = now;
+
     let dt = (now - elasticLast) / 1000;
     elasticLast = now;
     if (!Number.isFinite(dt) || dt <= 0) dt = 0.016;
@@ -3522,57 +3704,73 @@
 
     const sub = 8;
     const h = dt / sub;
-    const stiffness = 220;
-    const damping = 10;
+    const k = ELASTIC.stiffness;
+    const c = ELASTIC.damping;
     let anyMoving = false;
 
     for (const g of elasticGroups) {
       const isActiveGroup = activeElastic && activeElastic.group === g;
-      for (const ch of g.chars) {
-        const target = isActiveGroup ? ch.targetSy : 1;
 
-        // 接近目标时直接吸附，避免无限微振
-        if (Math.abs(ch.sy - target) < 0.0015 && Math.abs(ch.vy) < 0.02) {
-          if (ch.sy !== target || ch.vy !== 0) {
-            ch.sy = target;
-            ch.vy = 0;
-            const sx = 1 - (ch.sy - 1) * 0.16;
-            ch.el.style.transform = ch.sy === 1
-              ? ''
-              : `scaleY(${ch.sy.toFixed(4)}) scaleX(${sx.toFixed(4)})`;
-          }
+      for (const ch of g.chars) {
+        const tx = isActiveGroup ? ch.tx : 0;
+        const ty = isActiveGroup ? ch.ty : 0;
+        const ts = isActiveGroup ? ch.tstretch : 0;
+
+        const settled =
+          Math.abs(ch.x - tx) < 0.03 &&
+          Math.abs(ch.y - ty) < 0.03 &&
+          Math.abs(ch.vx) < 0.08 &&
+          Math.abs(ch.vy) < 0.08 &&
+          Math.abs(ch.stretch - ts) < 0.002 &&
+          Math.abs(ch.vstretch) < 0.02;
+
+        if (settled) {
+          ch.x = tx;
+          ch.y = ty;
+          ch.vx = 0;
+          ch.vy = 0;
+          ch.stretch = ts;
+          ch.vstretch = 0;
+          renderElasticChar(ch);
           continue;
         }
 
-        if (Math.abs(ch.sy - target) > 0.0004 || Math.abs(ch.vy) > 0.0015) {
-          for (let i = 0; i < sub; i++) {
-            const a = -stiffness * (ch.sy - target) - damping * ch.vy;
-            ch.vy += a * h;
-            ch.sy += ch.vy * h;
+        for (let i = 0; i < sub; i++) {
+          const ax = -k * (ch.x - tx) - c * ch.vx;
+          ch.vx += ax * h;
+          ch.x += ch.vx * h;
 
-            if (ch.sy > 2.2) {
-              ch.sy = 2.2;
-              if (ch.vy > 0) ch.vy = 0;
-            }
-            if (ch.sy < 0.55) {
-              ch.sy = 0.55;
-              if (ch.vy < 0) ch.vy = 0;
-            }
+          const ay = -k * (ch.y - ty) - c * ch.vy;
+          ch.vy += ay * h;
+          ch.y += ch.vy * h;
+
+          const as = -k * (ch.stretch - ts) - c * ch.vstretch;
+          ch.vstretch += as * h;
+          ch.stretch += ch.vstretch * h;
+
+          if (ch.stretch > ELASTIC.maxStretch + 0.05) {
+            ch.stretch = ELASTIC.maxStretch + 0.05;
+            if (ch.vstretch > 0) ch.vstretch = 0;
+          }
+          if (ch.stretch < -0.18) {
+            ch.stretch = -0.18;
+            if (ch.vstretch < 0) ch.vstretch = 0;
           }
 
-          const sx = 1 - (ch.sy - 1) * 0.16;
-          ch.el.style.transform = `scaleY(${ch.sy.toFixed(4)}) scaleX(${sx.toFixed(4)})`;
-          anyMoving = true;
-        } else if (ch.sy !== 1 || ch.vy !== 0) {
-          ch.sy = 1;
-          ch.vy = 0;
-          ch.el.style.transform = '';
+          const maxOff = activeElastic ? activeElastic.baseSize * 1.6 : 0;
+          if (maxOff) {
+            if (ch.x > maxOff) { ch.x = maxOff; if (ch.vx > 0) ch.vx = 0; }
+            if (ch.x < -maxOff) { ch.x = -maxOff; if (ch.vx < 0) ch.vx = 0; }
+            if (ch.y > maxOff) { ch.y = maxOff; if (ch.vy > 0) ch.vy = 0; }
+            if (ch.y < -maxOff) { ch.y = -maxOff; if (ch.vy < 0) ch.vy = 0; }
+          }
         }
+
+        renderElasticChar(ch);
+        anyMoving = true;
       }
     }
 
-    // 关键：删掉 activeElastic 强制 anyMoving
-    // 按住不动时弹簧收敛后会自然停止；再次移动时 pointermove 会重新启动
     if (anyMoving) {
       elasticRaf = requestAnimationFrame(elasticTick);
     } else {
@@ -3813,8 +4011,226 @@
     }
   }
 
+    /* 15. 界面内各种框：主体不动，只拖边框 + 松手回弹 */
+  const elasticBoxes = [];
+  let boxRaf = null;
+  let boxLast = 0;
+
+  const BOX_SELECTOR = [
+    '.bento-card',
+    '.score-card',
+    '.demo-shell',
+    '.score-compare',
+    '.leaderboard',
+    '.demo-controls',
+    '.release-card',
+    '.faq-item',
+    '.accordion-panel',
+    '.visual-card',
+    '.compare-list'
+  ].join(',');
+
+  const BOX_IGNORE_SELECTOR = [
+    'a', 'button', 'input', 'select', 'textarea', 'summary',
+    '.elastic-char', '.more-trigger', '.subject-tab', '.reason-btn',
+    '.import-btn', '.import-demo-btn', '.back-to-top', '.pill-btn'
+  ].join(',');
+
+  function rubberBand(v, max) {
+    const a = Math.abs(v);
+    if (a <= max) return v;
+    return Math.sign(v) * (max + (a - max) * 0.32);
+  }
+
+  function makeElasticBox(el, opts = {}) {
+    if (el.dataset.elasticBoxBound) return;
+    el.dataset.elasticBoxBound = '1';
+    el.classList.add('elastic-drag-box');
+
+    // 原地占位的模糊框：挂到 body，fixed 锚定，不受主体 transform 影响
+    const anchor = document.createElement('div');
+    anchor.className = 'elastic-frame-anchor';
+    anchor.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(anchor);
+
+    el.addEventListener('dragstart', (e) => e.preventDefault());
+
+    const box = {
+      el,
+      anchor,
+      x: 0, y: 0, vx: 0, vy: 0,
+      tx: 0, ty: 0,
+      dragging: false,
+      pid: null,
+      startX: 0, startY: 0,
+      k: 300,
+      c: 13,
+      max: opts.max || 42
+    };
+
+    el.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.target.closest(BOX_IGNORE_SELECTOR)) return;
+
+      const innerBox = e.target.closest('.elastic-drag-box');
+      if (innerBox && innerBox !== el) return;
+
+      box.pid = e.pointerId;
+      box.startX = e.clientX;
+      box.startY = e.clientY;
+      box.dragging = false;
+
+      try { el.setPointerCapture(e.pointerId); } catch {}
+      el.addEventListener('pointermove', onBoxMove);
+      el.addEventListener('pointerup', onBoxUp);
+      el.addEventListener('pointercancel', onBoxUp);
+    });
+
+    function onBoxMove(e) {
+      if (e.pointerId !== box.pid) return;
+
+      const dx = e.clientX - box.startX;
+      const dy = e.clientY - box.startY;
+      const dist = Math.hypot(dx, dy);
+
+      if (!box.dragging) {
+        if (dist < 6) return;
+        box.dragging = true;
+
+        // 拖动阶段：主体跟手，偏硬
+        box.k = 620;
+        box.c = 38;
+
+        // 记录主体此刻的视口位置，把模糊占位框钉在原地
+        const r = el.getBoundingClientRect();
+        anchor.style.left = r.left + 'px';
+        anchor.style.top = r.top + 'px';
+        anchor.style.width = r.width + 'px';
+        anchor.style.height = r.height + 'px';
+        anchor.style.borderRadius = getComputedStyle(el).borderRadius || '14px';
+        anchor.classList.add('is-ghost-visible');
+
+        el.classList.add('is-elastic-dragging');
+        document.body.classList.add('is-box-dragging');
+      }
+
+      if (e.cancelable) e.preventDefault();
+
+      box.tx = rubberBand(dx, box.max);
+      box.ty = rubberBand(dy, box.max);
+      kickBoxLoop();
+    }
+
+    function onBoxUp(e) {
+      if (e.pointerId !== box.pid) return;
+
+      el.removeEventListener('pointermove', onBoxMove);
+      el.removeEventListener('pointerup', onBoxUp);
+      el.removeEventListener('pointercancel', onBoxUp);
+      try { el.releasePointerCapture(box.pid); } catch {}
+
+      box.dragging = false;
+      box.pid = null;
+      box.tx = 0;
+      box.ty = 0;
+
+      // 松手：高刚度快回弹 + 低阻尼多过冲 -> 果冻Q弹
+      box.k = 780;
+      box.c = 12.5;
+
+      // 主体弹回原位过程中，原地的模糊框淡出
+      anchor.classList.remove('is-ghost-visible');
+
+      document.body.classList.remove('is-box-dragging');
+      kickBoxLoop();
+    }
+
+    elasticBoxes.push(box);
+  }
+
+  function initElasticBoxes() {
+    document.querySelectorAll(BOX_SELECTOR).forEach(el => makeElasticBox(el));
+  }
+
+  function boxTick(now) {
+    boxRaf = null;
+    if (!boxLast) boxLast = now;
+
+    let dt = (now - boxLast) / 1000;
+    boxLast = now;
+    if (!Number.isFinite(dt) || dt <= 0) dt = 0.016;
+    dt = Math.min(dt, 0.032);
+
+    const sub = 8;
+    const h = dt / sub;
+    let anyMoving = false;
+
+    for (const box of elasticBoxes) {
+      const tx = box.dragging ? box.tx : 0;
+      const ty = box.dragging ? box.ty : 0;
+      const k = box.k;
+      const c = box.c;
+
+      const settled =
+        Math.abs(box.x - tx) < 0.04 &&
+        Math.abs(box.y - ty) < 0.04 &&
+        Math.abs(box.vx) < 0.08 &&
+        Math.abs(box.vy) < 0.08;
+
+      if (settled) {
+        box.x = tx;
+        box.y = ty;
+        box.vx = 0;
+        box.vy = 0;
+
+        if (!box.dragging) {
+          // 主体回到原位并清除位移；模糊框淡出
+          box.el.style.transform = '';
+          box.el.classList.remove('is-elastic-dragging');
+          box.anchor.classList.remove('is-ghost-visible');
+        }
+        continue;
+      }
+
+      for (let i = 0; i < sub; i++) {
+        const ax = -k * (box.x - tx) - c * box.vx;
+        box.vx += ax * h;
+        box.x += box.vx * h;
+
+        const ay = -k * (box.y - ty) - c * box.vy;
+        box.vy += ay * h;
+        box.y += box.vy * h;
+
+        const lim = box.max * 1.8;
+        if (box.x > lim) { box.x = lim; if (box.vx > 0) box.vx = 0; }
+        if (box.x < -lim) { box.x = -lim; if (box.vx < 0) box.vx = 0; }
+        if (box.y > lim) { box.y = lim; if (box.vy > 0) box.vy = 0; }
+        if (box.y < -lim) { box.y = -lim; if (box.vy < 0) box.vy = 0; }
+      }
+
+      // 主体跟手：只保留位移，去掉左右压缩舒展形变（模糊占位框固定在原地，不动）
+      box.el.style.transform =
+        `translate3d(${box.x.toFixed(2)}px, ${box.y.toFixed(2)}px, 0)`;
+
+      anyMoving = true;
+    }
+
+    if (anyMoving) {
+      boxRaf = requestAnimationFrame(boxTick);
+    } else {
+      boxLast = 0;
+    }
+  }
+
+  function kickBoxLoop() {
+    if (boxRaf) return;
+    boxLast = performance.now();
+    boxRaf = requestAnimationFrame(boxTick);
+  }
+
   requestAnimationFrame(() => {
     initElasticTitles();
+    initElasticBoxes();
     initDecodeTitle();
     requestAnimationFrame(() => {
       syncActiveNavByScroll();
