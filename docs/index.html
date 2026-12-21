@@ -147,6 +147,7 @@
   .brand-mark span { background: var(--blue); border-radius: 4px; }
   .brand-mark span:nth-child(2) { opacity: 0.55; }
   .brand-mark span:nth-child(3) { opacity: 0.7; }
+  .brand .os-blue { color: var(--blue); }
 
   .nav-links {
     position: relative;
@@ -243,30 +244,28 @@
     transition: transform 0.35s cubic-bezier(0.34, 1.7, 0.64, 1);
   }
   .more-trigger.is-open .more-dots i:nth-child(1) { transform: translateY(-1.5px); }
-  .more-trigger.is-open .more-dots i:nth-child(2) { transform: translateY(0); }
   .more-trigger.is-open .more-dots i:nth-child(3) { transform: translateY(1.5px); }
 
-  /* 三点菜单：置于 body 层级，避免嵌套 backdrop-filter 卡顿 */
+  /* 三点菜单：body 级透色果冻容器 */
   .more-menu {
     position: fixed;
     top: 0;
     left: 0;
-    width: 244px;
+    width: 248px;
     padding: 12px;
-    border-radius: 22px;
+    border-radius: 26px;
     background: rgba(255, 255, 255, 0.72);
     backdrop-filter: blur(18px) saturate(180%);
     -webkit-backdrop-filter: blur(18px) saturate(180%);
-    border: 1px solid rgba(255, 255, 255, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.84);
     box-shadow:
       0 26px 60px rgba(15, 23, 42, 0.16),
       0 6px 16px rgba(15, 23, 42, 0.06),
-      inset 0 1px 0 rgba(255, 255, 255, 0.94);
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    will-change: transform, opacity;
-    contain: layout style;
+    will-change: transform, opacity, border-radius;
     backface-visibility: hidden;
     z-index: 220;
   }
@@ -296,9 +295,9 @@
     opacity: 1;
     transform: translate3d(0, 0, 0);
   }
-  .more-menu.is-open .more-item:nth-child(1) { transition-delay: 0.05s, 0.05s, 0.05s; }
-  .more-menu.is-open .more-item:nth-child(2) { transition-delay: 0.10s, 0.10s, 0.10s; }
-  .more-menu.is-open .more-item:nth-child(3) { transition-delay: 0.15s, 0.15s, 0.15s; }
+  .more-menu.is-open .more-item:nth-child(1) { transition-delay: 0.04s, 0.04s, 0.04s; }
+  .more-menu.is-open .more-item:nth-child(2) { transition-delay: 0.09s, 0.09s, 0.09s; }
+  .more-menu.is-open .more-item:nth-child(3) { transition-delay: 0.14s, 0.14s, 0.14s; }
 
   .more-item:hover {
     background: rgba(0, 102, 255, 0.08);
@@ -372,10 +371,10 @@
   }
 
   .hero h1 {
-    font-size: clamp(4.4rem, 9.4vw, 8.1rem);
+    font-size: clamp(4.3rem, 9.2vw, 7.9rem);
     font-weight: 900;
-    line-height: 0.94;
-    letter-spacing: -0.06em;
+    line-height: 0.98;
+    letter-spacing: -0.02em;
     color: #050912;
     margin-bottom: 20px;
     white-space: nowrap;
@@ -579,7 +578,7 @@
     100% { transform: translate(-50%, 0); opacity: 0; }
   }
 
-  /* 第二屏：宣言中心到达视口中央时完全清晰 */
+  /* 第二屏 */
   .manifesto {
     min-height: 100vh;
     position: relative;
@@ -593,9 +592,7 @@
     width: min(980px, calc(100% - 48px));
     text-align: center;
   }
-  .manifesto-inner {
-    will-change: transform, opacity, filter;
-  }
+  .manifesto-inner { will-change: transform, opacity, filter; }
   .manifesto h2 {
     font-size: clamp(2.35rem, 5.9vw, 5rem);
     font-weight: 900;
@@ -616,6 +613,7 @@
     color: var(--muted);
   }
 
+  /* 体验区 */
   .demo-section {
     width: min(1080px, calc(100% - 40px));
     margin: 0 auto;
@@ -640,6 +638,7 @@
     display: grid;
     grid-template-columns: 1fr 1.15fr;
     gap: 24px;
+    margin-bottom: 22px;
   }
   .demo-controls {
     background: #fff;
@@ -725,6 +724,132 @@
   }
   .score-num.bump { transform: scale(1.28); }
 
+  /* 新增：成绩对比模块 */
+  .score-compare {
+    background: var(--surface);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 28px;
+    padding: 24px 28px;
+    box-shadow: 0 20px 60px rgba(15, 23, 42, 0.05);
+  }
+  .score-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .score-top h4 {
+    font-size: 1.02rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .score-top .sub {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .subject-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .subject-tab {
+    border: 1px solid rgba(15, 23, 42, 0.10);
+    background: #fff;
+    color: #4b5563;
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+  }
+  .subject-tab:hover {
+    border-color: rgba(0, 102, 255, 0.3);
+    color: var(--blue);
+  }
+  .subject-tab.active {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+    box-shadow: 0 8px 18px rgba(0, 102, 255, 0.22);
+  }
+
+  .score-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .score-card {
+    background: #fff;
+    border: 1px solid rgba(15, 23, 42, 0.06);
+    border-radius: 18px;
+    padding: 18px;
+  }
+  .score-card-title {
+    font-size: 0.82rem;
+    color: var(--muted);
+    font-weight: 600;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .king-name {
+    font-size: 1.25rem;
+    font-weight: 850;
+    margin-bottom: 4px;
+  }
+  .king-score {
+    font-size: 0.88rem;
+    color: var(--blue);
+    font-weight: 700;
+  }
+  .compare-list {
+    display: grid;
+    gap: 10px;
+  }
+  .compare-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: #f8faff;
+    font-size: 0.88rem;
+  }
+  .compare-row strong { font-weight: 700; }
+  .delta {
+    font-weight: 800;
+    font-size: 0.84rem;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+  }
+  .delta.up { color: #067647; background: rgba(16, 185, 129, 0.12); }
+  .delta.down { color: #b42318; background: rgba(239, 68, 68, 0.12); }
+  .delta.flat { color: #475467; background: rgba(15, 23, 42, 0.06); }
+
+  .total-compare {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .total-now {
+    font-size: 2rem;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    color: var(--blue);
+  }
+  .total-last {
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+
   .bento-section {
     width: min(1120px, calc(100% - 40px));
     margin: 0 auto;
@@ -801,7 +926,7 @@
     border-radius: 22px;
     padding: 24px 26px;
     backdrop-filter: blur(14px);
-    transition: transform 0.35s var(--spring), border-color 0.25s ease, box-shadow 0.3s ease;
+    transition: transform 0.42s cubic-bezier(0.34, 1.68, 0.64, 1), border-color 0.25s ease, box-shadow 0.3s ease;
   }
   .release-card:hover {
     transform: translateY(-2px);
@@ -822,20 +947,21 @@
   }
   .release-card summary::-webkit-details-marker { display: none; }
 
+  /* 手风琴：rAF 弹性高度 + 内部果冻缩放 */
   .accordion-panel {
     height: 0;
     overflow: hidden;
-    transition: height 0.56s cubic-bezier(0.22, 1.28, 0.36, 1);
     will-change: height;
   }
   .accordion-inner {
-    transform: translateY(-10px) scale(0.97);
+    transform-origin: 50% 0%;
+    transform: translate3d(0, -8px, 0) scale(0.94);
     opacity: 0;
-    transition: transform 0.58s var(--spring), opacity 0.3s ease;
+    transition: transform 0.6s cubic-bezier(0.22, 1.9, 0.36, 1), opacity 0.3s ease;
     will-change: transform, opacity;
   }
   details.is-open > .accordion-panel > .accordion-inner {
-    transform: translateY(0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
     opacity: 1;
   }
 
@@ -853,12 +979,11 @@
     line-height: 1;
     flex-shrink: 0;
     transform: rotate(0deg) scale(1);
-    transition: transform 0.52s cubic-bezier(0.34, 1.78, 0.64, 1), background 0.22s ease, color 0.22s ease;
+    transition: transform 0.72s cubic-bezier(0.24, 2.15, 0.56, 1), background 0.22s ease, color 0.22s ease;
   }
   .release-card.is-open summary::after,
   .faq-item.is-open summary::after {
-    content: "+";
-    transform: rotate(45deg) scale(1.08);
+    transform: rotate(45deg) scale(1.12);
     background: var(--blue);
     color: #fff;
   }
@@ -933,7 +1058,7 @@
     border-radius: 18px;
     backdrop-filter: blur(12px);
     overflow: hidden;
-    transition: transform 0.35s var(--spring), border-color 0.25s ease, box-shadow 0.3s ease;
+    transition: transform 0.42s cubic-bezier(0.34, 1.68, 0.64, 1), border-color 0.25s ease, box-shadow 0.3s ease;
   }
   .faq-item.is-open {
     border-color: rgba(0, 102, 255, 0.28);
@@ -1085,9 +1210,10 @@
       text-align: left;
       gap: 24px;
     }
-    .hero h1 { font-size: clamp(3.8rem, 15vw, 6rem); }
+    .hero h1 { font-size: clamp(3.7rem, 14.5vw, 5.8rem); }
     .hero-visual { min-height: 320px; }
     .demo-shell { grid-template-columns: 1fr; }
+    .score-grid { grid-template-columns: 1fr; }
     .span-7, .span-5, .span-4, .span-6 { grid-column: span 12; }
     .faq-shots { grid-template-columns: 1fr; }
     .back-to-top { right: 16px; bottom: 16px; width: 42px; height: 42px; }
@@ -1119,7 +1245,7 @@
       onerror="this.style.display='none';this.nextElementSibling.style.display='grid';"
     />
     <span class="brand-mark"><span></span><span></span><span></span><span></span></span>
-    <span>PickOS</span>
+    <span>Pick<span class="os-blue">OS</span></span>
   </a>
 
   <nav class="nav-links" id="navLinks">
@@ -1142,7 +1268,7 @@
   </div>
 </header>
 
-<!-- 三点菜单置于 body 层，避免顶栏 backdrop-filter 嵌套导致卡顿 -->
+<!-- 三点菜单置于 body 层 -->
 <div class="more-menu" id="moreMenu" role="menu" aria-hidden="true">
   <a class="more-item" href="https://github.com/wuweijia-star/PickOS" target="_blank" rel="noopener" role="menuitem">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77 5.44 5.44 0 003.5 8.55c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/></svg>
@@ -1237,8 +1363,8 @@
 
 <section class="demo-section" id="demo">
   <div class="section-head reveal">
-    <h3>点一下，感受自动算分与实时排名</h3>
-    <p>点选下方的加分 / 扣分事由，右侧排行榜会立即重排——这就是 PickOS 的核心体验。</p>
+    <h3>点一下，感受自动算分、排名与成绩对比</h3>
+    <p>点选下方的加分 / 扣分事由看实时排名；下方还能切换科目查看进步 / 退步榜与单科王。</p>
   </div>
 
   <div class="demo-shell reveal">
@@ -1262,6 +1388,56 @@
         <span>积分</span>
       </div>
       <div id="leaderboardList"></div>
+    </div>
+  </div>
+
+  <!-- 成绩对比模块 -->
+  <div class="score-compare reveal" id="scoreCompare">
+    <div class="score-top">
+      <div>
+        <h4>成绩总览与对比</h4>
+        <div class="sub">本次考试 vs 上次考试 · 自动生成进步 / 退步榜与单科王</div>
+      </div>
+      <div class="subject-tabs" id="subjectTabs">
+        <button class="subject-tab active" data-subject="math">数学</button>
+        <button class="subject-tab" data-subject="chinese">语文</button>
+        <button class="subject-tab" data-subject="english">英语</button>
+        <button class="subject-tab" data-subject="physics">物理</button>
+      </div>
+    </div>
+
+    <div class="score-grid">
+      <div class="score-card">
+        <div class="score-card-title">
+          <span>本次 vs 上次 · 班级均分</span>
+          <span class="delta up" id="avgDelta">+4.6</span>
+        </div>
+        <div class="total-compare">
+          <span class="total-now" id="avgNow">86.4</span>
+          <span class="total-last" id="avgLast">上次 81.8</span>
+        </div>
+        <div class="score-card-title" style="margin-bottom:8px">
+          <span>单科王</span>
+        </div>
+        <div class="king-name" id="kingName">林知夏</div>
+        <div class="king-score" id="kingScore">98 分 · 班级第 1</div>
+      </div>
+
+      <div class="score-card">
+        <div class="score-card-title">
+          <span>进步榜 Top 3</span>
+          <span>对比上次</span>
+        </div>
+        <div class="compare-list" id="progressList"></div>
+      </div>
+
+      <div class="score-card">
+        <div class="score-card-title">
+          <span>退步榜 Top 3</span>
+          <span>对比上次</span>
+        </div>
+        <div class="compare-list" id="regressList"></div>
+      </div>
     </div>
   </div>
 </section>
@@ -1445,7 +1621,7 @@
   animateCursor();
 
   function bindCursorHover(root = document) {
-    root.querySelectorAll('a, button, summary, .bento-card, .reason-btn, .magnetic, .nav-link, .more-item, .more-trigger').forEach(el => {
+    root.querySelectorAll('a, button, summary, .bento-card, .reason-btn, .magnetic, .nav-link, .more-item, .more-trigger, .subject-tab').forEach(el => {
       if (el.dataset.cursorBound) return;
       el.dataset.cursorBound = '1';
       el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
@@ -1466,11 +1642,12 @@
     });
   });
 
-  /* 2. 顶部导航胶囊 */
+  /* 2. 顶部导航：进入体验区前不显示胶囊，不提前落在“体验”上 */
   const navLinksWrap = document.getElementById('navLinks');
   const navPill = document.getElementById('navPill');
   const navLinks = [...navLinksWrap.querySelectorAll('.nav-link')];
-  let activeNavLink = navLinks[0];
+  const demoSection = document.getElementById('demo');
+  let activeNavLink = null;
 
   let isProgrammaticScroll = false;
   let programmaticTimer = null;
@@ -1521,6 +1698,13 @@
     applyPillStyles();
     navPill.classList.add('visible');
     navLinks.forEach(link => link.classList.toggle('is-active', link === target));
+  }
+
+  function hidePill() {
+    stopPillRaf();
+    navPill.classList.remove('visible');
+    activeNavLink = null;
+    navLinks.forEach(link => link.classList.remove('is-active'));
   }
 
   function stepSpring(pos, vel, target, k, c, h, dir, maxOut, maxIn, wallK) {
@@ -1721,19 +1905,30 @@
     });
   });
 
-  requestAnimationFrame(() => {
-    setPillInstant(activeNavLink);
-  });
-
   window.addEventListener('resize', () => {
-    setPillInstant(activeNavLink);
+    if (activeNavLink && navPill.classList.contains('visible')) {
+      setPillInstant(activeNavLink);
+    }
   });
 
   const sectionIds = ['demo', 'features', 'changelog', 'faq', 'download'];
 
   function syncActiveNavByScroll() {
     if (isProgrammaticScroll) return;
-    const scrollPos = window.scrollY + window.innerHeight * 0.34;
+
+    const vh = window.innerHeight;
+    const demoTop = demoSection ? demoSection.offsetTop : 0;
+    const enterThreshold = demoTop - vh * 0.34;
+
+    // 页面还在体验区上方（首屏 / 宣言区）时，不显示胶囊，不落在“体验”上
+    if (window.scrollY < enterThreshold) {
+      if (activeNavLink !== null || navPill.classList.contains('visible')) {
+        hidePill();
+      }
+      return;
+    }
+
+    const scrollPos = window.scrollY + vh * 0.34;
     let current = navLinks[0];
 
     sectionIds.forEach(id => {
@@ -1750,7 +1945,7 @@
     }
   }
 
-  /* 3. 三点菜单：rAF 欠阻尼弹簧果冻展开（无逐帧圆角重绘） */
+  /* 3. 三点菜单：连续多段果冻 Q 弹（低阻尼、不断开的延伸收缩） */
   const moreWrap = document.getElementById('moreWrap');
   const moreTrigger = document.getElementById('moreTrigger');
   const moreMenu = document.getElementById('moreMenu');
@@ -1758,24 +1953,27 @@
   let menuOpen = false;
 
   const ms = {
-    x: 10, y: -9, sx: 0.48, sy: 0.34,
+    x: 14, y: -12,
+    sx: 0.38, sy: 0.30,
     vx: 0, vy: 0, vsx: 0, vsy: 0,
     targetX: 0, targetY: 0, targetSx: 1, targetSy: 1,
-    kPos: 300, cPos: 22,
-    kScale: 335, cScale: 18.5,
+    kPos: 185, cPos: 11.5,
+    kScale: 210, cScale: 8.6,
     opacity: 0, targetOpacity: 0,
+    radius: 36, targetRadius: 24,
+    vRadius: 0, kRadius: 220, cRadius: 9.2,
     raf: null, lastT: 0,
     closing: false
   };
 
   function positionMoreMenu() {
     const r = moreTrigger.getBoundingClientRect();
-    const w = moreMenu.offsetWidth || 244;
+    const w = moreMenu.offsetWidth || 248;
     const h = moreMenu.offsetHeight || 188;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
 
-    let left = r.right - w + 8;
+    let left = r.right - w + 6;
     left = Math.max(12, Math.min(left, vw - w - 12));
     const top = Math.max(12, Math.min(r.bottom + 12, vh - h - 12));
 
@@ -1786,18 +1984,13 @@
     moreMenu.style.transformOrigin = `${originX}px 0px`;
   }
 
-  function springStep(pos, vel, target, k, c, h) {
-    const a = -k * (pos - target) - c * vel;
-    vel += a * h;
-    pos += vel * h;
-    return [pos, vel];
-  }
-
   function applyMenuStyles() {
-    const sx = Math.max(0.22, Math.min(1.16, ms.sx));
-    const sy = Math.max(0.22, Math.min(1.16, ms.sy));
+    const sx = Math.max(0.2, Math.min(1.18, ms.sx));
+    const sy = Math.max(0.2, Math.min(1.18, ms.sy));
+    const rad = Math.max(18, Math.min(52, ms.radius));
     moreMenu.style.transform = `translate3d(${ms.x.toFixed(2)}px, ${ms.y.toFixed(2)}px, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
     moreMenu.style.opacity = ms.opacity.toFixed(3);
+    moreMenu.style.borderRadius = `${rad.toFixed(1)}px`;
   }
 
   function stopMenuRaf() {
@@ -1805,6 +1998,13 @@
       cancelAnimationFrame(ms.raf);
       ms.raf = null;
     }
+  }
+
+  function springStep(pos, vel, target, k, c, h) {
+    const a = -k * (pos - target) - c * vel;
+    vel += a * h;
+    pos += vel * h;
+    return [pos, vel];
   }
 
   function tickMenu(now) {
@@ -1815,7 +2015,7 @@
     if (dt > 0.032) dt = 0.032;
     if (dt <= 0) dt = 0.016;
 
-    const subSteps = 8;
+    const subSteps = 10;
     const h = dt / subSteps;
 
     for (let i = 0; i < subSteps; i++) {
@@ -1823,36 +2023,45 @@
       [ms.y, ms.vy] = springStep(ms.y, ms.vy, ms.targetY, ms.kPos, ms.cPos, h);
       [ms.sx, ms.vsx] = springStep(ms.sx, ms.vsx, ms.targetSx, ms.kScale, ms.cScale, h);
       [ms.sy, ms.vsy] = springStep(ms.sy, ms.vsy, ms.targetSy, ms.kScale, ms.cScale, h);
+      [ms.radius, ms.vRadius] = springStep(ms.radius, ms.vRadius, ms.targetRadius, ms.kRadius, ms.cRadius, h);
     }
 
-    // 软限位，避免弹簧过冲过头
-    if (ms.sx > 1.14) { ms.sx = 1.14; ms.vsx *= 0.4; }
-    if (ms.sx < 0.22) { ms.sx = 0.22; ms.vsx *= 0.4; }
-    if (ms.sy > 1.14) { ms.sy = 1.14; ms.vsy *= 0.4; }
-    if (ms.sy < 0.22) { ms.sy = 0.22; ms.vsy *= 0.4; }
+    // 体积守恒式挤压耦合：X 拉长时 Y 更收，Y 鼓起时 X 更收
+    if (ms.targetOpacity > ms.opacity) {
+      const coupling = (ms.sx - ms.targetSx) * 0.28;
+      ms.sy -= coupling * dt * 12;
+    }
 
-    // 透明度指数逼近，避免生硬线性
-    const alpha = 1 - Math.exp(-dt * (ms.targetOpacity > ms.opacity ? 24 : 30));
+    // 宽松软限位，允许更大形变但不会破图
+    if (ms.sx > 1.17) { ms.sx = 1.17; ms.vsx *= 0.55; }
+    if (ms.sx < 0.2) { ms.sx = 0.2; ms.vsx *= 0.55; }
+    if (ms.sy > 1.17) { ms.sy = 1.17; ms.vsy *= 0.55; }
+    if (ms.sy < 0.2) { ms.sy = 0.2; ms.vsy *= 0.55; }
+
+    const alpha = 1 - Math.exp(-dt * (ms.targetOpacity > ms.opacity ? 26 : 30));
     ms.opacity += (ms.targetOpacity - ms.opacity) * alpha;
 
     applyMenuStyles();
 
     const settled =
-      Math.abs(ms.x - ms.targetX) < 0.12 &&
-      Math.abs(ms.y - ms.targetY) < 0.12 &&
-      Math.abs(ms.vx) < 0.5 &&
-      Math.abs(ms.vy) < 0.5 &&
-      Math.abs(ms.sx - ms.targetSx) < 0.002 &&
-      Math.abs(ms.sy - ms.targetSy) < 0.002 &&
-      Math.abs(ms.vsx) < 0.05 &&
-      Math.abs(ms.vsy) < 0.05 &&
-      Math.abs(ms.opacity - ms.targetOpacity) < 0.008;
+      Math.abs(ms.x - ms.targetX) < 0.08 &&
+      Math.abs(ms.y - ms.targetY) < 0.08 &&
+      Math.abs(ms.vx) < 0.35 &&
+      Math.abs(ms.vy) < 0.35 &&
+      Math.abs(ms.sx - ms.targetSx) < 0.0016 &&
+      Math.abs(ms.sy - ms.targetSy) < 0.0016 &&
+      Math.abs(ms.vsx) < 0.035 &&
+      Math.abs(ms.vsy) < 0.035 &&
+      Math.abs(ms.radius - ms.targetRadius) < 0.05 &&
+      Math.abs(ms.vRadius) < 0.6 &&
+      Math.abs(ms.opacity - ms.targetOpacity) < 0.006;
 
     if (settled) {
       ms.x = ms.targetX; ms.y = ms.targetY;
       ms.vx = 0; ms.vy = 0;
       ms.sx = ms.targetSx; ms.sy = ms.targetSy;
       ms.vsx = 0; ms.vsy = 0;
+      ms.radius = ms.targetRadius; ms.vRadius = 0;
       ms.opacity = ms.targetOpacity;
       applyMenuStyles();
       ms.raf = null;
@@ -1890,12 +2099,13 @@
     moreMenu.style.pointerEvents = 'auto';
     moreMenu.classList.add('is-open');
 
-    // 从完全关闭状态打开时，赋予完整果冻初态；中断关闭时则从当前值继续
     if (ms.opacity < 0.12) {
-      ms.x = 10; ms.y = -9;
-      ms.sx = 0.46; ms.sy = 0.32;
-      ms.vx = 0; ms.vy = 0;
-      ms.vsx = 1.4; ms.vsy = 2.2;
+      // 从三点位置被“拉出来”：先横向/纵向拉长，再多次果冻回弹
+      ms.x = 14; ms.y = -12;
+      ms.sx = 0.36; ms.sy = 0.28;
+      ms.vx = -40; ms.vy = 60;
+      ms.vsx = 2.6; ms.vsy = 3.4;
+      ms.radius = 40; ms.vRadius = 40;
       ms.opacity = 0;
     }
 
@@ -1903,13 +2113,16 @@
     ms.targetY = 0;
     ms.targetSx = 1;
     ms.targetSy = 1;
+    ms.targetRadius = 24;
     ms.targetOpacity = 1;
 
-    // 打开弹簧：柔顺欠阻尼，带回弹余韵
-    ms.kPos = 295;
-    ms.cPos = 21.5;
-    ms.kScale = 330;
-    ms.cScale = 18.5;
+    // 更低的阻尼 → 连续不断开的延伸收缩 + 多次余弹
+    ms.kPos = 185;
+    ms.cPos = 11.2;
+    ms.kScale = 205;
+    ms.cScale = 8.2;
+    ms.kRadius = 210;
+    ms.cRadius = 8.8;
 
     startMenuLoop();
   }
@@ -1923,17 +2136,19 @@
     moreMenu.setAttribute('aria-hidden', 'true');
 
     ms.closing = true;
-    ms.targetX = 8;
-    ms.targetY = -7;
-    ms.targetSx = 0.5;
-    ms.targetSy = 0.36;
+    ms.targetX = 12;
+    ms.targetY = -10;
+    ms.targetSx = 0.38;
+    ms.targetSy = 0.3;
+    ms.targetRadius = 40;
     ms.targetOpacity = 0;
 
-    // 关闭更利落，避免拖尾
-    ms.kPos = 390;
-    ms.cPos = 30;
-    ms.kScale = 390;
-    ms.cScale = 27;
+    ms.kPos = 250;
+    ms.cPos = 18.5;
+    ms.kScale = 260;
+    ms.cScale = 15.5;
+    ms.kRadius = 260;
+    ms.cRadius = 16;
 
     startMenuLoop();
   }
@@ -2040,7 +2255,6 @@
     if (y > 360) backToTop.classList.add('visible');
     else backToTop.classList.remove('visible');
 
-    // 首屏淡出
     const progress = Math.min(Math.max(y / (vh * 0.72), 0), 1);
     if (Math.abs(progress - lastHeroProgress) > 0.004 || progress === 0 || progress === 1) {
       lastHeroProgress = progress;
@@ -2101,6 +2315,7 @@
   }, { passive: true });
 
   updateOnScrollFrame();
+  syncActiveNavByScroll();
 
   backToTop.addEventListener('click', () => {
     isProgrammaticScroll = true;
@@ -2181,11 +2396,125 @@
     renderLeaderboard(name);
   });
 
-  /* 9. Q 弹折叠 */
+  /* 8.5 成绩对比模块数据与切换 */
+  const scoreData = {
+    math: {
+      avgNow: '86.4', avgLast: '上次 81.8', avgDelta: '+4.6', up: true,
+      kingName: '林知夏', kingScore: '98 分 · 班级第 1',
+      progress: [
+        { name: '陈屿', delta: '+14' },
+        { name: '周眠', delta: '+9' },
+        { name: '苏禾', delta: '+6' }
+      ],
+      regress: [
+        { name: '许言', delta: '-7' },
+        { name: '沈念', delta: '-5' },
+        { name: '江川', delta: '-3' }
+      ]
+    },
+    chinese: {
+      avgNow: '84.1', avgLast: '上次 82.7', avgDelta: '+1.4', up: true,
+      kingName: '苏禾', kingScore: '96 分 · 班级第 1',
+      progress: [
+        { name: '苏禾', delta: '+11' },
+        { name: '林知夏', delta: '+7' },
+        { name: '许言', delta: '+5' }
+      ],
+      regress: [
+        { name: '陈屿', delta: '-6' },
+        { name: '周眠', delta: '-4' },
+        { name: '江川', delta: '-2' }
+      ]
+    },
+    english: {
+      avgNow: '88.2', avgLast: '上次 85.6', avgDelta: '+2.6', up: true,
+      kingName: '陈屿', kingScore: '97 分 · 班级第 1',
+      progress: [
+        { name: '林知夏', delta: '+10' },
+        { name: '陈屿', delta: '+8' },
+        { name: '周眠', delta: '+6' }
+      ],
+      regress: [
+        { name: '沈念', delta: '-8' },
+        { name: '苏禾', delta: '-3' },
+        { name: '许言', delta: '-2' }
+      ]
+    },
+    physics: {
+      avgNow: '79.5', avgLast: '上次 80.9', avgDelta: '-1.4', up: false,
+      kingName: '周眠', kingScore: '94 分 · 班级第 1',
+      progress: [
+        { name: '周眠', delta: '+12' },
+        { name: '江川', delta: '+8' },
+        { name: '陈屿', delta: '+4' }
+      ],
+      regress: [
+        { name: '林知夏', delta: '-6' },
+        { name: '苏禾', delta: '-5' },
+        { name: '沈念', delta: '-4' }
+      ]
+    }
+  };
+
+  function renderScoreCompare(key) {
+    const d = scoreData[key] || scoreData.math;
+    const avgNow = document.getElementById('avgNow');
+    const avgLast = document.getElementById('avgLast');
+    const avgDelta = document.getElementById('avgDelta');
+    const kingName = document.getElementById('kingName');
+    const kingScore = document.getElementById('kingScore');
+    const progressList = document.getElementById('progressList');
+    const regressList = document.getElementById('regressList');
+
+    avgNow.textContent = d.avgNow;
+    avgLast.textContent = d.avgLast;
+    avgDelta.textContent = d.avgDelta;
+    avgDelta.className = `delta ${d.up ? 'up' : 'down'}`;
+
+    kingName.textContent = d.kingName;
+    kingScore.textContent = d.kingScore;
+
+    progressList.innerHTML = d.progress.map(item => `
+      <div class="compare-row">
+        <strong>${item.name}</strong>
+        <span class="delta up">${item.delta}</span>
+      </div>
+    `).join('');
+
+    regressList.innerHTML = d.regress.map(item => `
+      <div class="compare-row">
+        <strong>${item.name}</strong>
+        <span class="delta down">${item.delta}</span>
+      </div>
+    `).join('');
+  }
+
+  const subjectTabs = document.getElementById('subjectTabs');
+  subjectTabs.addEventListener('click', (e) => {
+    const btn = e.target.closest('.subject-tab');
+    if (!btn) return;
+    subjectTabs.querySelectorAll('.subject-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderScoreCompare(btn.dataset.subject);
+  });
+  renderScoreCompare('math');
+
+  /* 9. 手风琴：弹性更大的 rAF 高度弹簧 + 内部果冻缩放 */
+  function springHeightStep(pos, vel, target, k, c, h) {
+    const a = -k * (pos - target) - c * vel;
+    vel += a * h;
+    pos += vel * h;
+    return [pos, vel];
+  }
+
   function animateAccordion(details) {
     const panel = details.querySelector(':scope > .accordion-panel');
     if (!panel) return;
 
+    if (details._raf) {
+      cancelAnimationFrame(details._raf);
+      details._raf = null;
+    }
     if (details._animTimer) {
       clearTimeout(details._animTimer);
       details._animTimer = null;
@@ -2194,54 +2523,112 @@
     const isOpen = details.classList.contains('is-open');
 
     if (!isOpen) {
+      // 展开：低阻尼高度弹簧，允许明显过冲回弹
       details.open = true;
       details.classList.add('is-open');
 
-      const startHeight = panel.getBoundingClientRect().height;
-      panel.style.height = startHeight + 'px';
-      void panel.offsetHeight;
+      const startH = panel.getBoundingClientRect().height;
+      const targetH = panel.scrollHeight;
+      let pos = startH;
+      let vel = 260;
+      let last = performance.now();
+      const k = 210;
+      const c = 13.2;
 
-      const targetHeight = panel.scrollHeight;
-      panel.style.height = targetHeight + 'px';
+      panel.style.height = `${startH}px`;
+      details._opening = true;
 
-      const onEnd = (e) => {
-        if (e.propertyName !== 'height') return;
-        panel.removeEventListener('transitionend', onEnd);
-        if (details.classList.contains('is-open')) {
-          panel.style.height = 'auto';
+      function tickOpen(now) {
+        if (!details.classList.contains('is-open')) return;
+        let dt = (now - last) / 1000;
+        last = now;
+        if (dt > 0.032) dt = 0.032;
+        if (dt <= 0) dt = 0.016;
+
+        const sub = 8;
+        const h = dt / sub;
+        for (let i = 0; i < sub; i++) {
+          [pos, vel] = springHeightStep(pos, vel, targetH, k, c, h);
         }
-      };
-      panel.addEventListener('transitionend', onEnd);
+
+        // 限制过度过冲，避免出现大幅空白断裂
+        const maxH = targetH * 1.09 + 18;
+        if (pos > maxH) { pos = maxH; vel *= 0.35; }
+        if (pos < 0) { pos = 0; vel *= 0.3; }
+
+        panel.style.height = `${pos.toFixed(2)}px`;
+
+        const settled = Math.abs(pos - targetH) < 0.4 && Math.abs(vel) < 2.2;
+        if (settled) {
+          panel.style.height = 'auto';
+          details._raf = null;
+          details._opening = false;
+          return;
+        }
+        details._raf = requestAnimationFrame(tickOpen);
+      }
+
+      details._raf = requestAnimationFrame(tickOpen);
 
       details._animTimer = setTimeout(() => {
-        if (details.classList.contains('is-open')) {
+        if (details.classList.contains('is-open') && panel.style.height !== 'auto') {
           panel.style.height = 'auto';
+          if (details._raf) {
+            cancelAnimationFrame(details._raf);
+            details._raf = null;
+          }
         }
-      }, 640);
+      }, 980);
     } else {
-      const currentHeight = panel.getBoundingClientRect().height;
-      panel.style.height = currentHeight + 'px';
-      void panel.offsetHeight;
+      // 收起：先弹性保持当前高度，再带一点回弹压回 0
+      const startH = panel.getBoundingClientRect().height;
+      let pos = startH;
+      let vel = -80;
+      let last = performance.now();
+      const k = 230;
+      const c = 16.5;
 
       details.classList.remove('is-open');
-      panel.style.height = '0px';
+      panel.style.height = `${startH}px`;
 
-      const onEnd = (e) => {
-        if (e.propertyName !== 'height') return;
-        panel.removeEventListener('transitionend', onEnd);
-        if (!details.classList.contains('is-open')) {
+      function tickClose(now) {
+        if (details.classList.contains('is-open')) return;
+        let dt = (now - last) / 1000;
+        last = now;
+        if (dt > 0.032) dt = 0.032;
+        if (dt <= 0) dt = 0.016;
+
+        const sub = 8;
+        const h = dt / sub;
+        for (let i = 0; i < sub; i++) {
+          [pos, vel] = springHeightStep(pos, vel, 0, k, c, h);
+        }
+
+        if (pos < 0) pos = 0;
+        panel.style.height = `${pos.toFixed(2)}px`;
+
+        const settled = Math.abs(pos) < 0.35 && Math.abs(vel) < 2.0;
+        if (settled) {
           details.open = false;
           panel.style.height = '';
+          details._raf = null;
+          return;
         }
-      };
-      panel.addEventListener('transitionend', onEnd);
+        details._raf = requestAnimationFrame(tickClose);
+      }
+
+      details._raf = requestAnimationFrame(tickClose);
 
       details._animTimer = setTimeout(() => {
         if (!details.classList.contains('is-open')) {
           details.open = false;
           panel.style.height = '';
+          if (details._raf) {
+            cancelAnimationFrame(details._raf);
+            details._raf = null;
+          }
         }
-      }, 640);
+      }, 920);
     }
   }
 
@@ -2375,7 +2762,7 @@
     })
     .catch(() => {});
 
-  /* 11. 标题解码：OS 蓝色 */
+  /* 11. 标题解码：延迟启动 + OS 蓝色 + 字距稍大且稳定 */
   function initDecodeTitle() {
     const el = document.getElementById('heroTitle');
     if (!el) return;
@@ -2492,13 +2879,6 @@
 
     renderScramble();
 
-    scrambleTimer = setInterval(() => {
-      if (finished) return;
-      liveChars.forEach((span, i) => {
-        if (!locked[i]) span.textContent = randomCharForIndex(i);
-      });
-    }, 45);
-
     let lockIndex = 0;
 
     function finishDecode() {
@@ -2513,8 +2893,16 @@
       });
     }
 
+    // 进入页面先停一会儿再开始解码，不立刻乱跳
     window.setTimeout(() => {
       if (finished) return;
+      scrambleTimer = setInterval(() => {
+        if (finished) return;
+        liveChars.forEach((span, i) => {
+          if (!locked[i]) span.textContent = randomCharForIndex(i);
+        });
+      }, 45);
+
       lockTimer = setInterval(() => {
         if (lockIndex >= chars.length) {
           finishDecode();
@@ -2529,7 +2917,7 @@
           finishDecode();
         }
       }, 50);
-    }, 140);
+    }, 820);
 
     let resizeRaf = null;
     function scheduleSync() {
