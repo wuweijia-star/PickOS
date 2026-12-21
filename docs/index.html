@@ -147,6 +147,7 @@
   .brand-mark span { background: var(--blue); border-radius: 4px; }
   .brand-mark span:nth-child(2) { opacity: 0.55; }
   .brand-mark span:nth-child(3) { opacity: 0.7; }
+  .os-blue,
   .brand .os-blue { color: var(--blue); }
 
   .nav-links {
@@ -234,6 +235,8 @@
     display: flex;
     align-items: center;
     gap: 4px;
+    transform-origin: center;
+    will-change: transform;
   }
   .more-dots i {
     width: 5.5px;
@@ -241,19 +244,19 @@
     border-radius: 50%;
     background: #1f2937;
     display: block;
-    transition: transform 0.35s cubic-bezier(0.34, 1.7, 0.64, 1);
+    transition: transform 0.55s cubic-bezier(0.34, 1.7, 0.64, 1);
   }
   .more-trigger.is-open .more-dots i:nth-child(1) { transform: translateY(-1.5px); }
   .more-trigger.is-open .more-dots i:nth-child(3) { transform: translateY(1.5px); }
 
-  /* 三点菜单：body 级透色果冻容器 */
+  /* 三点菜单：上一版弹簧形态 */
   .more-menu {
     position: fixed;
     top: 0;
     left: 0;
     width: 248px;
     padding: 12px;
-    border-radius: 26px;
+    border-radius: 24px;
     background: rgba(255, 255, 255, 0.72);
     backdrop-filter: blur(18px) saturate(180%);
     -webkit-backdrop-filter: blur(18px) saturate(180%);
@@ -289,7 +292,7 @@
     text-align: left;
     opacity: 0;
     transform: translate3d(0, -8px, 0);
-    transition: background 0.18s ease, transform 0.42s cubic-bezier(0.34, 1.6, 0.64, 1), opacity 0.3s ease;
+    transition: background 0.18s ease, transform 0.46s cubic-bezier(0.34, 1.65, 0.64, 1), opacity 0.3s ease;
   }
   .more-menu.is-open .more-item {
     opacity: 1;
@@ -337,12 +340,16 @@
     font-size: 0.88rem;
     font-weight: 600;
     box-shadow: 0 8px 20px var(--blue-glow);
-    transition: transform 0.25s var(--ease), box-shadow 0.25s ease, background 0.2s ease;
+    transition: background 0.22s ease, box-shadow 0.25s ease;
   }
   .pill-btn:hover {
     background: #0055d6;
-    transform: translateY(-1px);
     box-shadow: 0 12px 26px var(--blue-glow);
+  }
+
+  .magnetic {
+    will-change: transform;
+    transition: background 0.22s ease, box-shadow 0.3s ease, color 0.22s ease;
   }
 
   /* Hero */
@@ -374,7 +381,7 @@
     font-size: clamp(4.3rem, 9.2vw, 7.9rem);
     font-weight: 900;
     line-height: 0.98;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.015em;
     color: #050912;
     margin-bottom: 20px;
     white-space: nowrap;
@@ -386,7 +393,6 @@
     white-space: nowrap;
     vertical-align: top;
   }
-  .os-blue { color: var(--blue); }
 
   .decode-ghost {
     visibility: hidden;
@@ -406,8 +412,20 @@
     display: inline-block;
     text-align: center;
     will-change: transform;
+    pointer-events: auto;
   }
   .decode-char.locked-blue { color: var(--blue); }
+
+  /* 橡皮筋文字 */
+  .elastic-char {
+    display: inline-block;
+    transform-origin: 50% 0%;
+    will-change: transform;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+    pointer-events: auto;
+  }
 
   .hero-sub {
     font-size: clamp(1.08rem, 1.75vw, 1.48rem);
@@ -438,11 +456,10 @@
     font-size: 0.98rem;
     font-weight: 700;
     box-shadow: 0 14px 34px rgba(0, 102, 255, 0.32);
-    transition: transform 0.3s var(--ease), box-shadow 0.3s ease, background 0.2s ease;
+    transition: background 0.22s ease, box-shadow 0.3s ease;
   }
   .cta-main:hover {
     background: #0055d6;
-    transform: translateY(-2px) scale(1.02);
     box-shadow: 0 18px 40px rgba(0, 102, 255, 0.4);
   }
 
@@ -607,6 +624,20 @@
     background-clip: text;
     color: transparent;
   }
+  .manifesto h2 .accent.accent-split {
+    background: none;
+    -webkit-background-clip: initial;
+    background-clip: initial;
+    color: inherit;
+    -webkit-text-fill-color: initial;
+  }
+  .manifesto h2 .accent .elastic-char {
+    background-image: linear-gradient(90deg, #0055ff 0%, #2b8cff 55%, #38bdf8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
   .manifesto p {
     margin-top: 22px;
     font-size: 1.06rem;
@@ -639,7 +670,14 @@
     grid-template-columns: 1fr 1.15fr;
     gap: 24px;
     margin-bottom: 22px;
+    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.4s ease, border-color 0.3s ease;
   }
+  .demo-shell:hover {
+    transform: translateY(-4px) scale(1.004);
+    border-color: rgba(0, 102, 255, 0.18);
+    box-shadow: 0 30px 80px rgba(15, 23, 42, 0.08);
+  }
+
   .demo-controls {
     background: #fff;
     border: 1px solid rgba(15, 23, 42, 0.06);
@@ -661,15 +699,26 @@
     border-radius: 999px;
     font-size: 0.88rem;
     font-weight: 600;
-    transition: all 0.2s ease;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.25s ease, transform 0.35s cubic-bezier(0.34, 1.7, 0.64, 1);
+    will-change: transform;
   }
-  .reason-btn:hover { background: var(--blue); color: #fff; transform: translateY(-1px); }
+  .reason-btn:hover {
+    background: var(--blue);
+    color: #fff;
+    box-shadow: 0 8px 18px rgba(0, 102, 255, 0.24);
+    transform: translateY(-2px) scale(1.02);
+  }
+  .reason-btn:active { transform: scale(0.93); }
   .reason-btn.minus {
     border-color: rgba(239, 68, 68, 0.22);
     background: rgba(239, 68, 68, 0.06);
     color: #dc2626;
   }
-  .reason-btn.minus:hover { background: #dc2626; color: #fff; }
+  .reason-btn.minus:hover {
+    background: #dc2626;
+    color: #fff;
+    box-shadow: 0 8px 18px rgba(220, 38, 38, 0.22);
+  }
   .demo-note { font-size: 0.82rem; color: var(--muted); line-height: 1.6; }
 
   .leaderboard {
@@ -698,7 +747,16 @@
     padding: 10px 12px;
     border-radius: 14px;
     background: #f8faff;
-    transition: transform 0.35s var(--spring), background 0.25s ease;
+    transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    will-change: transform;
+  }
+  .student-row:hover {
+    background: #f2f7ff;
+    transform: translateX(4px);
+  }
+  .student-row.flash {
+    background: rgba(0, 102, 255, 0.09);
+    box-shadow: 0 0 0 1px rgba(0, 102, 255, 0.16) inset;
   }
   .rank-badge {
     width: 28px; height: 28px;
@@ -708,6 +766,7 @@
     font-size: 0.8rem;
     font-weight: 800;
     background: rgba(15, 23, 42, 0.06);
+    transition: transform 0.35s cubic-bezier(0.34, 1.7, 0.64, 1), background 0.25s ease, color 0.25s ease;
   }
   .student-row:nth-child(2) .rank-badge { background: #fef3c7; color: #b45309; }
   .student-row:nth-child(3) .rank-badge { background: #e0f2fe; color: #0369a1; }
@@ -720,11 +779,12 @@
     color: var(--blue);
     min-width: 34px;
     text-align: right;
-    transition: transform 0.25s var(--spring);
+    transition: transform 0.28s cubic-bezier(0.34, 1.78, 0.64, 1);
+    display: inline-block;
   }
-  .score-num.bump { transform: scale(1.28); }
+  .score-num.bump { transform: scale(1.32); }
 
-  /* 新增：成绩对比模块 */
+  /* 成绩对比 */
   .score-compare {
     background: var(--surface);
     backdrop-filter: blur(18px);
@@ -732,6 +792,12 @@
     border-radius: 28px;
     padding: 24px 28px;
     box-shadow: 0 20px 60px rgba(15, 23, 42, 0.05);
+    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.4s ease, border-color 0.3s ease;
+  }
+  .score-compare:hover {
+    transform: translateY(-3px);
+    border-color: rgba(0, 102, 255, 0.16);
+    box-shadow: 0 24px 68px rgba(15, 23, 42, 0.07);
   }
   .score-top {
     display: flex;
@@ -751,6 +817,12 @@
     color: var(--muted);
     margin-top: 2px;
   }
+  .score-top-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
   .subject-tabs {
     display: flex;
     flex-wrap: wrap;
@@ -764,12 +836,14 @@
     border-radius: 999px;
     font-size: 0.82rem;
     font-weight: 600;
-    transition: all 0.2s ease;
+    transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease, box-shadow 0.25s ease, transform 0.42s cubic-bezier(0.34, 1.7, 0.64, 1);
   }
   .subject-tab:hover {
     border-color: rgba(0, 102, 255, 0.3);
     color: var(--blue);
+    transform: translateY(-2px) scale(1.02);
   }
+  .subject-tab:active { transform: scale(0.94); }
   .subject-tab.active {
     background: var(--blue);
     border-color: var(--blue);
@@ -777,17 +851,182 @@
     box-shadow: 0 8px 18px rgba(0, 102, 255, 0.22);
   }
 
+  .import-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 36px;
+    padding: 0 15px;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 102, 255, 0.28);
+    background: #fff;
+    color: var(--blue);
+    font-size: 0.84rem;
+    font-weight: 700;
+    transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease, box-shadow 0.25s ease, transform 0.35s cubic-bezier(0.34, 1.7, 0.64, 1);
+  }
+  .import-btn:hover {
+    background: var(--blue);
+    color: #fff;
+    border-color: var(--blue);
+    box-shadow: 0 8px 18px rgba(0, 102, 255, 0.24);
+    transform: translateY(-1px);
+  }
+  .import-btn.is-open {
+    background: var(--blue);
+    color: #fff;
+    border-color: var(--blue);
+  }
+  .import-btn:active { transform: scale(0.94); }
+  .import-btn svg {
+    width: 15px; height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .import-panel {
+    height: 0;
+    overflow: hidden;
+    transition: height 0.58s cubic-bezier(0.22, 1.5, 0.36, 1);
+    will-change: height;
+  }
+  .import-panel-inner {
+    padding-top: 14px;
+    transform-origin: 50% 0%;
+    transform: translateY(-8px) scale(0.97);
+    opacity: 0;
+    transition: transform 0.6s cubic-bezier(0.34, 1.7, 0.64, 1), opacity 0.35s ease;
+  }
+  .import-panel.is-open .import-panel-inner {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  .import-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+  .import-drop {
+    border: 1.5px dashed rgba(0, 102, 255, 0.32);
+    background: rgba(0, 102, 255, 0.045);
+    border-radius: 18px;
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    cursor: pointer;
+    transition: background 0.22s ease, border-color 0.22s ease, transform 0.4s cubic-bezier(0.34, 1.6, 0.64, 1);
+  }
+  .import-drop:hover {
+    background: rgba(0, 102, 255, 0.08);
+    border-color: rgba(0, 102, 255, 0.55);
+    transform: translateY(-2px) scale(1.005);
+  }
+  .import-drop.dragover {
+    background: rgba(0, 102, 255, 0.12);
+    border-color: var(--blue);
+    transform: scale(1.01);
+  }
+  .import-drop-icon {
+    width: 46px; height: 46px;
+    border-radius: 14px;
+    background: #fff;
+    color: var(--blue);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.07);
+    flex-shrink: 0;
+  }
+  .import-drop-icon svg {
+    width: 22px; height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .import-drop-text { display: flex; flex-direction: column; gap: 3px; font-size: 0.92rem; }
+  .import-drop-text strong { font-weight: 800; color: #111827; }
+  .import-drop-text span { font-size: 0.8rem; color: var(--muted); }
+  .import-status {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    margin-top: 4px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.06);
+    color: #6b7280;
+    font-size: 0.76rem !important;
+    font-weight: 700;
+    transition: background 0.25s ease, color 0.25s ease, transform 0.35s cubic-bezier(0.34, 1.7, 0.64, 1);
+  }
+  .import-status.ready {
+    background: rgba(16, 185, 129, 0.14);
+    color: #067647;
+    transform: scale(1.04);
+  }
+  .import-footer {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+  .import-demo-btn {
+    border: 0;
+    background: var(--blue);
+    color: #fff;
+    height: 38px;
+    padding: 0 17px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    box-shadow: 0 8px 18px rgba(0, 102, 255, 0.24);
+    transition: background 0.22s ease, box-shadow 0.25s ease, transform 0.35s cubic-bezier(0.34, 1.7, 0.64, 1);
+  }
+  .import-demo-btn:hover {
+    background: #0055d6;
+    box-shadow: 0 12px 26px rgba(0, 102, 255, 0.32);
+    transform: translateY(-1px);
+  }
+  .import-demo-btn:active { transform: scale(0.94); }
+  .import-hint { font-size: 0.8rem; color: var(--muted); }
+
   .score-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 16px;
+    margin-top: 18px;
   }
   .score-card {
+    position: relative;
+    overflow: hidden;
     background: #fff;
     border: 1px solid rgba(15, 23, 42, 0.06);
     border-radius: 18px;
     padding: 18px;
+    transition: transform 0.48s cubic-bezier(0.34, 1.6, 0.64, 1), box-shadow 0.35s ease, border-color 0.25s ease;
   }
+  .score-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(0, 102, 255, 0.09), transparent 68%);
+    opacity: 0;
+    transition: opacity 0.28s ease;
+    pointer-events: none;
+  }
+  .score-card:hover {
+    transform: translateY(-5px) scale(1.012);
+    border-color: rgba(0, 102, 255, 0.24);
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+  }
+  .score-card:hover::before { opacity: 1; }
+
   .score-card-title {
     font-size: 0.82rem;
     color: var(--muted);
@@ -801,6 +1040,7 @@
     font-size: 1.25rem;
     font-weight: 850;
     margin-bottom: 4px;
+    display: inline-block;
   }
   .king-score {
     font-size: 0.88rem;
@@ -820,6 +1060,7 @@
     border-radius: 12px;
     background: #f8faff;
     font-size: 0.88rem;
+    will-change: transform, opacity;
   }
   .compare-row strong { font-weight: 700; }
   .delta {
@@ -828,6 +1069,7 @@
     padding: 3px 8px;
     border-radius: 999px;
     font-variant-numeric: tabular-nums;
+    display: inline-block;
   }
   .delta.up { color: #067647; background: rgba(16, 185, 129, 0.12); }
   .delta.down { color: #b42318; background: rgba(239, 68, 68, 0.12); }
@@ -844,6 +1086,8 @@
     font-weight: 900;
     letter-spacing: -0.03em;
     color: var(--blue);
+    display: inline-block;
+    font-variant-numeric: tabular-nums;
   }
   .total-last {
     font-size: 0.86rem;
@@ -867,7 +1111,7 @@
     border-radius: 24px;
     padding: 28px;
     overflow: hidden;
-    transition: transform 0.35s var(--spring), border-color 0.25s ease, box-shadow 0.3s ease;
+    transition: transform 0.5s cubic-bezier(0.34, 1.6, 0.64, 1), border-color 0.25s ease, box-shadow 0.3s ease;
     backdrop-filter: blur(12px);
   }
   .bento-card::before {
@@ -880,9 +1124,9 @@
     pointer-events: none;
   }
   .bento-card:hover {
-    transform: translateY(-4px);
+    transform: translateY(-6px) scale(1.012);
     border-color: rgba(0, 102, 255, 0.25);
-    box-shadow: 0 20px 46px rgba(15, 23, 42, 0.07);
+    box-shadow: 0 22px 50px rgba(15, 23, 42, 0.08);
   }
   .bento-card:hover::before { opacity: 1; }
 
@@ -926,12 +1170,12 @@
     border-radius: 22px;
     padding: 24px 26px;
     backdrop-filter: blur(14px);
-    transition: transform 0.42s cubic-bezier(0.34, 1.68, 0.64, 1), border-color 0.25s ease, box-shadow 0.3s ease;
+    transition: transform 0.48s cubic-bezier(0.34, 1.65, 0.64, 1), border-color 0.25s ease, box-shadow 0.3s ease;
   }
   .release-card:hover {
-    transform: translateY(-2px);
+    transform: translateY(-4px) scale(1.006);
     border-color: rgba(0, 102, 255, 0.22);
-    box-shadow: 0 16px 38px rgba(15, 23, 42, 0.06);
+    box-shadow: 0 18px 42px rgba(15, 23, 42, 0.07);
   }
   .release-card.is-open {
     border-color: rgba(0, 102, 255, 0.28);
@@ -947,7 +1191,6 @@
   }
   .release-card summary::-webkit-details-marker { display: none; }
 
-  /* 手风琴：rAF 弹性高度 + 内部果冻缩放 */
   .accordion-panel {
     height: 0;
     overflow: hidden;
@@ -957,7 +1200,6 @@
     transform-origin: 50% 0%;
     transform: translate3d(0, -8px, 0) scale(0.94);
     opacity: 0;
-    transition: transform 0.6s cubic-bezier(0.22, 1.9, 0.36, 1), opacity 0.3s ease;
     will-change: transform, opacity;
   }
   details.is-open > .accordion-panel > .accordion-inner {
@@ -1037,13 +1279,13 @@
     font-size: 0.9rem;
     font-weight: 600;
     background: rgba(255, 255, 255, 0.72);
-    transition: all 0.25s var(--spring);
+    transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease, box-shadow 0.25s ease;
   }
   .btn-ghost:hover {
     background: var(--blue);
     color: #fff;
     border-color: var(--blue);
-    transform: translateY(-1px);
+    box-shadow: 0 10px 22px rgba(0, 102, 255, 0.22);
   }
 
   .faq-section {
@@ -1058,7 +1300,12 @@
     border-radius: 18px;
     backdrop-filter: blur(12px);
     overflow: hidden;
-    transition: transform 0.42s cubic-bezier(0.34, 1.68, 0.64, 1), border-color 0.25s ease, box-shadow 0.3s ease;
+    transition: transform 0.46s cubic-bezier(0.34, 1.65, 0.64, 1), border-color 0.25s ease, box-shadow 0.3s ease;
+  }
+  .faq-item:hover {
+    transform: translateY(-2px);
+    border-color: rgba(0, 102, 255, 0.18);
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.05);
   }
   .faq-item.is-open {
     border-color: rgba(0, 102, 255, 0.28);
@@ -1154,7 +1401,8 @@
     opacity: 0;
     pointer-events: none;
     transform: translateY(16px) scale(0.9);
-    transition: opacity 0.3s ease, transform 0.5s var(--spring), background 0.22s ease, color 0.22s ease, box-shadow 0.25s ease;
+    will-change: transform;
+    transition: opacity 0.35s ease, transform 0.9s cubic-bezier(0.22, 1.3, 0.36, 1), background 0.25s ease, color 0.25s ease, box-shadow 0.3s ease;
   }
   .back-to-top.visible {
     opacity: 1;
@@ -1165,7 +1413,7 @@
     background: var(--blue);
     color: #fff;
     box-shadow: 0 14px 30px rgba(0, 102, 255, 0.34);
-    transform: translateY(-2px) scale(1.06);
+    transform: translateY(-2px) scale(1.07);
   }
   .back-to-top svg { width: 20px; height: 20px; }
 
@@ -1173,12 +1421,16 @@
     opacity: 0;
     transform: translateY(28px);
     filter: blur(8px);
-    transition: opacity 0.8s var(--ease), transform 0.8s var(--ease), filter 0.8s var(--ease);
+    transition: opacity 0.75s var(--ease), transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.75s var(--ease);
   }
   .reveal.in {
     opacity: 1;
     transform: translateY(0);
     filter: blur(0);
+  }
+
+  .is-hidden {
+    display: none !important;
   }
 
   .toast {
@@ -1214,6 +1466,8 @@
     .hero-visual { min-height: 320px; }
     .demo-shell { grid-template-columns: 1fr; }
     .score-grid { grid-template-columns: 1fr; }
+    .score-top-right { width: 100%; }
+    .import-grid { grid-template-columns: 1fr; }
     .span-7, .span-5, .span-4, .span-6 { grid-column: span 12; }
     .faq-shots { grid-template-columns: 1fr; }
     .back-to-top { right: 16px; bottom: 16px; width: 42px; height: 42px; }
@@ -1268,7 +1522,6 @@
   </div>
 </header>
 
-<!-- 三点菜单置于 body 层 -->
 <div class="more-menu" id="moreMenu" role="menu" aria-hidden="true">
   <a class="more-item" href="https://github.com/wuweijia-star/PickOS" target="_blank" rel="noopener" role="menuitem">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77 5.44 5.44 0 003.5 8.55c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/></svg>
@@ -1364,7 +1617,7 @@
 <section class="demo-section" id="demo">
   <div class="section-head reveal">
     <h3>点一下，感受自动算分、排名与成绩对比</h3>
-    <p>点选下方的加分 / 扣分事由看实时排名；下方还能切换科目查看进步 / 退步榜与单科王。</p>
+    <p>点选下方的加分 / 扣分事由看实时排名；下方还能切换科目、分别导入上次与本次成绩并自动对比。</p>
   </div>
 
   <div class="demo-shell reveal">
@@ -1391,22 +1644,27 @@
     </div>
   </div>
 
-  <!-- 成绩对比模块 -->
   <div class="score-compare reveal" id="scoreCompare">
     <div class="score-top">
       <div>
         <h4>成绩总览与对比</h4>
-        <div class="sub">本次考试 vs 上次考试 · 自动生成进步 / 退步榜与单科王</div>
+        <div class="sub">点击下方按钮导入上次 / 本次成绩，自动生成进步 / 退步榜与单科王</div>
       </div>
-      <div class="subject-tabs" id="subjectTabs">
-        <button class="subject-tab active" data-subject="math">数学</button>
-        <button class="subject-tab" data-subject="chinese">语文</button>
-        <button class="subject-tab" data-subject="english">英语</button>
-        <button class="subject-tab" data-subject="physics">物理</button>
+      <div class="score-top-right">
+        <div class="subject-tabs is-hidden" id="subjectTabs">
+          <button class="subject-tab active" data-subject="math">数学</button>
+          <button class="subject-tab" data-subject="chinese">语文</button>
+          <button class="subject-tab" data-subject="english">英语</button>
+          <button class="subject-tab" data-subject="physics">物理</button>
+        </div>
+        <button class="import-btn" id="importScoreBtn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 20h14"/></svg>
+          一键导入成绩并对比
+        </button>
       </div>
     </div>
 
-    <div class="score-grid">
+    <div class="score-grid is-hidden" id="scoreGrid">
       <div class="score-card">
         <div class="score-card-title">
           <span>本次 vs 上次 · 班级均分</span>
@@ -1565,7 +1823,7 @@
 
 <section class="download-section" id="download">
   <div class="reveal">
-    <h2>现在就把 PickOS 装到电脑上</h2>
+    <h2>现在就把 Pick<span class="os-blue">OS</span> 装到电脑上</h2>
     <p>Windows 10 / 11 · macOS / Linux 源码运行 · 免费开源 GPLv3 · 完全离线</p>
     <a class="cta-main magnetic" href="https://github.com/wuweijia-star/PickOS/releases/latest" target="_blank" rel="noopener">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
@@ -1599,7 +1857,7 @@
 
 <script>
 (() => {
-  /* 1. 自定义光标 + 磁吸 */
+  /* 1. 光标 */
   const dot = document.getElementById('cursorDot');
   const ring = document.getElementById('cursorRing');
   let mx = window.innerWidth / 2, my = window.innerHeight / 2;
@@ -1620,8 +1878,21 @@
   }
   animateCursor();
 
+  function popEl(el, s = 0.94) {
+    if (!el || !el.animate) return;
+    el.animate([
+      { transform: 'scale(1)' },
+      { transform: `scale(${s})` },
+      { transform: 'scale(1.04)' },
+      { transform: 'scale(1)' }
+    ], {
+      duration: 360,
+      easing: 'cubic-bezier(0.34, 1.75, 0.64, 1)'
+    });
+  }
+
   function bindCursorHover(root = document) {
-    root.querySelectorAll('a, button, summary, .bento-card, .reason-btn, .magnetic, .nav-link, .more-item, .more-trigger, .subject-tab').forEach(el => {
+    root.querySelectorAll('a, button, summary, .bento-card, .reason-btn, .magnetic, .nav-link, .more-item, .more-trigger, .subject-tab, .score-card, .import-drop').forEach(el => {
       if (el.dataset.cursorBound) return;
       el.dataset.cursorBound = '1';
       el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
@@ -1630,19 +1901,81 @@
   }
   bindCursorHover();
 
-  document.querySelectorAll('.magnetic').forEach(btn => {
-    btn.addEventListener('mousemove', (e) => {
-      const r = btn.getBoundingClientRect();
-      const x = e.clientX - r.left - r.width / 2;
-      const y = e.clientY - r.top - r.height / 2;
-      btn.style.transform = `translate(${x * 0.14}px, ${y * 0.14}px)`;
+  /* 2. 磁性按钮 */
+  const magnets = [...document.querySelectorAll('.magnetic')].map(el => ({
+    el,
+    x: 0, y: 0,
+    tx: 0, ty: 0,
+    scale: 1, tscale: 1
+  }));
+
+  const MAG_RADIUS = 175;
+  const MAG_MAX = 22;
+  let magLoopRaf = null;
+
+  function updateMagnetTargets(mouseX, mouseY) {
+    magnets.forEach(m => {
+      const r = m.el.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      const dx = mouseX - cx;
+      const dy = mouseY - cy;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist < MAG_RADIUS) {
+        const strength = Math.pow(1 - dist / MAG_RADIUS, 1.25);
+        const pull = 0.34 + 0.58 * strength;
+        m.tx = Math.max(-MAG_MAX, Math.min(MAG_MAX, dx * 0.28 * pull));
+        m.ty = Math.max(-MAG_MAX, Math.min(MAG_MAX, dy * 0.34 * pull));
+        m.tscale = 1 + 0.055 * strength;
+      } else {
+        m.tx = 0;
+        m.ty = 0;
+        m.tscale = 1;
+      }
     });
-    btn.addEventListener('mouseleave', () => {
-      btn.style.transform = '';
+  }
+
+  function magnetLoop() {
+    let active = false;
+    magnets.forEach(m => {
+      m.x += (m.tx - m.x) * 0.18;
+      m.y += (m.ty - m.y) * 0.18;
+      m.scale += (m.tscale - m.scale) * 0.18;
+
+      if (Math.abs(m.x) < 0.05 && Math.abs(m.y) < 0.05 && Math.abs(m.scale - 1) < 0.001) {
+        m.x = 0; m.y = 0; m.scale = 1;
+        m.el.style.transform = '';
+      } else {
+        m.el.style.transform = `translate3d(${m.x.toFixed(2)}px, ${m.y.toFixed(2)}px, 0) scale(${m.scale.toFixed(4)})`;
+        active = true;
+      }
     });
+
+    if (active) {
+      magLoopRaf = requestAnimationFrame(magnetLoop);
+    } else {
+      magLoopRaf = null;
+    }
+  }
+
+  function kickMagnetLoop() {
+    if (!magLoopRaf) {
+      magLoopRaf = requestAnimationFrame(magnetLoop);
+    }
+  }
+
+  window.addEventListener('mousemove', (e) => {
+    updateMagnetTargets(e.clientX, e.clientY);
+    kickMagnetLoop();
+  }, { passive: true });
+
+  window.addEventListener('mouseleave', () => {
+    magnets.forEach(m => { m.tx = 0; m.ty = 0; m.tscale = 1; });
+    kickMagnetLoop();
   });
 
-  /* 2. 顶部导航：进入体验区前不显示胶囊，不提前落在“体验”上 */
+  /* 3. 导航胶囊 */
   const navLinksWrap = document.getElementById('navLinks');
   const navPill = document.getElementById('navPill');
   const navLinks = [...navLinksWrap.querySelectorAll('.nav-link')];
@@ -1897,6 +2230,7 @@
         scrollDebounceTimer = null;
       }
 
+      popEl(link, 0.94);
       moveNavPill(link);
 
       const targetTop = targetEl.getBoundingClientRect().top + window.scrollY - 76;
@@ -1920,7 +2254,6 @@
     const demoTop = demoSection ? demoSection.offsetTop : 0;
     const enterThreshold = demoTop - vh * 0.34;
 
-    // 页面还在体验区上方（首屏 / 宣言区）时，不显示胶囊，不落在“体验”上
     if (window.scrollY < enterThreshold) {
       if (activeNavLink !== null || navPill.classList.contains('visible')) {
         hidePill();
@@ -1945,7 +2278,7 @@
     }
   }
 
-  /* 3. 三点菜单：连续多段果冻 Q 弹（低阻尼、不断开的延伸收缩） */
+  /* 4. 三点菜单 + 三点大弹动 */
   const moreWrap = document.getElementById('moreWrap');
   const moreTrigger = document.getElementById('moreTrigger');
   const moreMenu = document.getElementById('moreMenu');
@@ -1954,17 +2287,35 @@
 
   const ms = {
     x: 14, y: -12,
-    sx: 0.38, sy: 0.30,
+    sx: 0.36, sy: 0.28,
     vx: 0, vy: 0, vsx: 0, vsy: 0,
     targetX: 0, targetY: 0, targetSx: 1, targetSy: 1,
-    kPos: 185, cPos: 11.5,
-    kScale: 210, cScale: 8.6,
+    kPos: 185, cPos: 11.2,
+    kScale: 205, cScale: 8.2,
     opacity: 0, targetOpacity: 0,
-    radius: 36, targetRadius: 24,
-    vRadius: 0, kRadius: 220, cRadius: 9.2,
+    radius: 40, targetRadius: 24,
+    vRadius: 0, kRadius: 210, cRadius: 8.8,
     raf: null, lastT: 0,
     closing: false
   };
+
+  function bounceMoreDots() {
+    const dots = moreTrigger.querySelector('.more-dots');
+    if (!dots || !dots.animate) return;
+    dots.animate([
+      { transform: 'translate3d(0,0,0) rotate(0deg) scale(1)' },
+      { transform: 'translate3d(-6px,4px,0) rotate(-7deg) scale(1.14)', offset: 0.14 },
+      { transform: 'translate3d(7px,-5px,0) rotate(7deg) scale(1.16)', offset: 0.3 },
+      { transform: 'translate3d(-5px,-4px,0) rotate(-5deg) scale(1.1)', offset: 0.46 },
+      { transform: 'translate3d(4px,4px,0) rotate(4deg) scale(1.08)', offset: 0.62 },
+      { transform: 'translate3d(-2.5px,-2px,0) rotate(-2.5deg) scale(1.04)', offset: 0.78 },
+      { transform: 'translate3d(1px,1px,0) rotate(1deg) scale(1.015)', offset: 0.9 },
+      { transform: 'translate3d(0,0,0) rotate(0deg) scale(1)', offset: 1 }
+    ], {
+      duration: 1150,
+      easing: 'cubic-bezier(0.22, 1.22, 0.36, 1)'
+    });
+  }
 
   function positionMoreMenu() {
     const r = moreTrigger.getBoundingClientRect();
@@ -2026,19 +2377,13 @@
       [ms.radius, ms.vRadius] = springStep(ms.radius, ms.vRadius, ms.targetRadius, ms.kRadius, ms.cRadius, h);
     }
 
-    // 体积守恒式挤压耦合：X 拉长时 Y 更收，Y 鼓起时 X 更收
-    if (ms.targetOpacity > ms.opacity) {
-      const coupling = (ms.sx - ms.targetSx) * 0.28;
-      ms.sy -= coupling * dt * 12;
-    }
-
-    // 宽松软限位，允许更大形变但不会破图
     if (ms.sx > 1.17) { ms.sx = 1.17; ms.vsx *= 0.55; }
     if (ms.sx < 0.2) { ms.sx = 0.2; ms.vsx *= 0.55; }
     if (ms.sy > 1.17) { ms.sy = 1.17; ms.vsy *= 0.55; }
     if (ms.sy < 0.2) { ms.sy = 0.2; ms.vsy *= 0.55; }
 
-    const alpha = 1 - Math.exp(-dt * (ms.targetOpacity > ms.opacity ? 26 : 30));
+    const rate = ms.targetOpacity > ms.opacity ? 26 : 8.5;
+    const alpha = 1 - Math.exp(-dt * rate);
     ms.opacity += (ms.targetOpacity - ms.opacity) * alpha;
 
     applyMenuStyles();
@@ -2100,7 +2445,6 @@
     moreMenu.classList.add('is-open');
 
     if (ms.opacity < 0.12) {
-      // 从三点位置被“拉出来”：先横向/纵向拉长，再多次果冻回弹
       ms.x = 14; ms.y = -12;
       ms.sx = 0.36; ms.sy = 0.28;
       ms.vx = -40; ms.vy = 60;
@@ -2116,7 +2460,6 @@
     ms.targetRadius = 24;
     ms.targetOpacity = 1;
 
-    // 更低的阻尼 → 连续不断开的延伸收缩 + 多次余弹
     ms.kPos = 185;
     ms.cPos = 11.2;
     ms.kScale = 205;
@@ -2134,6 +2477,7 @@
     moreTrigger.classList.remove('is-open');
     moreTrigger.setAttribute('aria-expanded', 'false');
     moreMenu.setAttribute('aria-hidden', 'true');
+    moreMenu.style.pointerEvents = 'none';
 
     ms.closing = true;
     ms.targetX = 12;
@@ -2155,6 +2499,8 @@
 
   moreTrigger.addEventListener('click', (e) => {
     e.stopPropagation();
+    popEl(moreTrigger, 0.9);
+    bounceMoreDots();
     if (menuOpen) closeMoreMenu();
     else openMoreMenu();
   });
@@ -2175,10 +2521,9 @@
 
   window.addEventListener('resize', () => {
     if (menuOpen) positionMoreMenu();
-    else closeMoreMenu();
   });
 
-  /* 4. Toast + 复制 */
+  /* 5. Toast + 复制 */
   const toastEl = document.getElementById('toast');
   let toastTimer = null;
 
@@ -2188,7 +2533,7 @@
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       toastEl.classList.remove('visible');
-    }, 1800);
+    }, 1900);
   }
 
   async function copyEmail() {
@@ -2230,7 +2575,7 @@
     clearProgrammaticLockLater(720);
   });
 
-  /* 5. 视差与滚动 */
+  /* 6. 视差与滚动 */
   const visualCard = document.getElementById('visualCard');
   window.addEventListener('mousemove', (e) => {
     const nx = (e.clientX / window.innerWidth - 0.5) * 2;
@@ -2275,7 +2620,6 @@
       if (scrollHint) scrollHint.style.opacity = Math.max(0, 1 - progress * 2.2);
     }
 
-    // 宣言：中心到达窗口中央时完全清晰
     const rect = manifestoInner.getBoundingClientRect();
     const centerY = rect.top + rect.height / 2;
     const viewCenter = vh * 0.5;
@@ -2317,7 +2661,24 @@
   updateOnScrollFrame();
   syncActiveNavByScroll();
 
+  function jellyBackToTop() {
+    if (!backToTop.animate) return;
+    backToTop.animate([
+      { transform: 'translate3d(0,0,0) scale(1, 1)' },
+      { transform: 'translate3d(0,-2px,0) scale(1.16, 0.86)', offset: 0.14 },
+      { transform: 'translate3d(0,2px,0) scale(0.9, 1.12)', offset: 0.32 },
+      { transform: 'translate3d(0,-1px,0) scale(1.07, 0.95)', offset: 0.5 },
+      { transform: 'translate3d(0,0.5px,0) scale(0.97, 1.03)', offset: 0.68 },
+      { transform: 'translate3d(0,0,0) scale(1.02, 0.99)', offset: 0.84 },
+      { transform: 'translate3d(0,0,0) scale(1, 1)', offset: 1 }
+    ], {
+      duration: 1150,
+      easing: 'cubic-bezier(0.22, 1.25, 0.36, 1)'
+    });
+  }
+
   backToTop.addEventListener('click', () => {
+    jellyBackToTop();
     isProgrammaticScroll = true;
     if (scrollDebounceTimer) {
       clearTimeout(scrollDebounceTimer);
@@ -2327,7 +2688,7 @@
     clearProgrammaticLockLater(720);
   });
 
-  /* 6. Reveal */
+  /* 7. Reveal */
   const io = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
@@ -2342,8 +2703,8 @@
   }
   observeReveals();
 
-  /* 7. Bento */
-  document.querySelectorAll('.bento-card').forEach(card => {
+  /* 8. 聚光 */
+  document.querySelectorAll('.bento-card, .score-card').forEach(card => {
     card.addEventListener('mousemove', (e) => {
       const r = card.getBoundingClientRect();
       card.style.setProperty('--mx', `${e.clientX - r.left}px`);
@@ -2351,7 +2712,7 @@
     });
   });
 
-  /* 8. 排行榜 */
+  /* 9. 排行榜 */
   const students = [
     { name: '林知夏', tag: '班长', score: 128 },
     { name: '陈屿', tag: '学习委员', score: 120 },
@@ -2360,46 +2721,124 @@
   ];
 
   const listEl = document.getElementById('leaderboardList');
+  const rowMap = new Map();
 
-  function renderLeaderboard(bumpName = null) {
-    const sorted = [...students].sort((a, b) => b.score - a.score);
-    listEl.innerHTML = sorted.map((s, idx) => `
-      <div class="student-row">
-        <div class="rank-badge">${idx + 1}</div>
+  function ensureRows() {
+    students.forEach(s => {
+      if (rowMap.has(s.name)) return;
+      const row = document.createElement('div');
+      row.className = 'student-row';
+      row.dataset.name = s.name;
+      row.innerHTML = `
+        <div class="rank-badge"></div>
         <div>
           <span class="student-name">${s.name}</span>
           <span class="student-tag">${s.tag}</span>
         </div>
         <div class="score-wrap">
-          <span class="score-num ${s.name === bumpName ? 'bump' : ''}">${s.score}</span>
+          <span class="score-num"></span>
         </div>
-      </div>
-    `).join('');
+      `;
+      rowMap.set(s.name, row);
+    });
+  }
 
-    if (bumpName) {
-      setTimeout(() => {
-        const el = listEl.querySelector('.score-num.bump');
-        if (el) el.classList.remove('bump');
-      }, 280);
+  function renderLeaderboard(bumpName = null, animate = false) {
+    ensureRows();
+    const sorted = [...students].sort((a, b) => b.score - a.score);
+
+    const oldRects = new Map();
+    if (animate) {
+      sorted.forEach(s => {
+        const row = rowMap.get(s.name);
+        oldRects.set(s.name, row.getBoundingClientRect());
+      });
+    }
+
+    sorted.forEach((s, idx) => {
+      const row = rowMap.get(s.name);
+      row.querySelector('.rank-badge').textContent = String(idx + 1);
+      row.querySelector('.score-num').textContent = String(s.score);
+      listEl.appendChild(row);
+    });
+
+    if (animate) {
+      sorted.forEach((s, idx) => {
+        const row = rowMap.get(s.name);
+        const oldRect = oldRects.get(s.name);
+        const newRect = row.getBoundingClientRect();
+        const dy = oldRect ? oldRect.top - newRect.top : 0;
+
+        if (Math.abs(dy) > 0.5 && row.animate) {
+          row.animate([
+            { transform: `translateY(${dy}px) scale(1.015)` },
+            { transform: 'translateY(0) scale(1)' }
+          ], {
+            duration: 560,
+            easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)'
+          });
+        } else if (row.animate && idx === 0) {
+          row.animate([
+            { transform: 'scale(0.985)' },
+            { transform: 'scale(1.015)' },
+            { transform: 'scale(1)' }
+          ], {
+            duration: 420,
+            easing: 'cubic-bezier(0.34, 1.78, 0.64, 1)'
+          });
+        }
+
+        if (s.name === bumpName) {
+          const scoreEl = row.querySelector('.score-num');
+          scoreEl.classList.add('bump');
+          row.classList.add('flash');
+          setTimeout(() => {
+            scoreEl.classList.remove('bump');
+            row.classList.remove('flash');
+          }, 320);
+        }
+      });
+    } else {
+      sorted.forEach(s => {
+        const row = rowMap.get(s.name);
+        if (s.name === bumpName) {
+          const scoreEl = row.querySelector('.score-num');
+          scoreEl.classList.add('bump');
+          setTimeout(() => scoreEl.classList.remove('bump'), 320);
+        }
+      });
     }
   }
 
-  renderLeaderboard();
+  renderLeaderboard(null, false);
 
   document.getElementById('reasonGrid').addEventListener('click', (e) => {
     const btn = e.target.closest('.reason-btn');
     if (!btn) return;
+
+    if (btn.animate) {
+      btn.animate([
+        { transform: 'scale(1)' },
+        { transform: 'scale(0.9)' },
+        { transform: 'scale(1.07)' },
+        { transform: 'scale(1)' }
+      ], {
+        duration: 380,
+        easing: 'cubic-bezier(0.34, 1.8, 0.64, 1)'
+      });
+    }
+
     const { name, delta } = btn.dataset;
     const stu = students.find(s => s.name === name);
     if (!stu) return;
     stu.score += Number(delta);
-    renderLeaderboard(name);
+    renderLeaderboard(name, true);
   });
 
-  /* 8.5 成绩对比模块数据与切换 */
+  /* 10. 成绩对比 + 双文件导入 */
   const scoreData = {
     math: {
-      avgNow: '86.4', avgLast: '上次 81.8', avgDelta: '+4.6', up: true,
+      avg: 86.4, avgLast: '上次 81.8', avgDelta: '+4.6', up: true,
       kingName: '林知夏', kingScore: '98 分 · 班级第 1',
       progress: [
         { name: '陈屿', delta: '+14' },
@@ -2413,7 +2852,7 @@
       ]
     },
     chinese: {
-      avgNow: '84.1', avgLast: '上次 82.7', avgDelta: '+1.4', up: true,
+      avg: 84.1, avgLast: '上次 82.7', avgDelta: '+1.4', up: true,
       kingName: '苏禾', kingScore: '96 分 · 班级第 1',
       progress: [
         { name: '苏禾', delta: '+11' },
@@ -2427,7 +2866,7 @@
       ]
     },
     english: {
-      avgNow: '88.2', avgLast: '上次 85.6', avgDelta: '+2.6', up: true,
+      avg: 88.2, avgLast: '上次 85.6', avgDelta: '+2.6', up: true,
       kingName: '陈屿', kingScore: '97 分 · 班级第 1',
       progress: [
         { name: '林知夏', delta: '+10' },
@@ -2441,7 +2880,7 @@
       ]
     },
     physics: {
-      avgNow: '79.5', avgLast: '上次 80.9', avgDelta: '-1.4', up: false,
+      avg: 79.5, avgLast: '上次 80.9', avgDelta: '-1.4', up: false,
       kingName: '周眠', kingScore: '94 分 · 班级第 1',
       progress: [
         { name: '周眠', delta: '+12' },
@@ -2456,50 +2895,224 @@
     }
   };
 
-  function renderScoreCompare(key) {
+  const avgNowEl = document.getElementById('avgNow');
+  const avgLastEl = document.getElementById('avgLast');
+  const avgDeltaEl = document.getElementById('avgDelta');
+  const kingNameEl = document.getElementById('kingName');
+  const kingScoreEl = document.getElementById('kingScore');
+  const progressListEl = document.getElementById('progressList');
+  const regressListEl = document.getElementById('regressList');
+
+  let currentAvg = 86.4;
+  let avgAnimRaf = null;
+
+  function animateAvgTo(target, instant = false) {
+    if (avgAnimRaf) {
+      cancelAnimationFrame(avgAnimRaf);
+      avgAnimRaf = null;
+    }
+
+    if (instant) {
+      currentAvg = target;
+      avgNowEl.textContent = target.toFixed(1);
+      return;
+    }
+
+    const from = currentAvg;
+    const start = performance.now();
+    const duration = 480;
+
+    function step(now) {
+      const p = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const value = from + (target - from) * eased;
+      currentAvg = value;
+      avgNowEl.textContent = value.toFixed(1);
+
+      if (p < 1) {
+        avgAnimRaf = requestAnimationFrame(step);
+      } else {
+        currentAvg = target;
+        avgNowEl.textContent = target.toFixed(1);
+        avgAnimRaf = null;
+      }
+    }
+    avgAnimRaf = requestAnimationFrame(step);
+
+    if (avgNowEl.animate) {
+      avgNowEl.animate([
+        { transform: 'scale(1)' },
+        { transform: 'scale(1.14)' },
+        { transform: 'scale(1)' }
+      ], {
+        duration: 480,
+        easing: 'cubic-bezier(0.34, 1.7, 0.64, 1)'
+      });
+    }
+  }
+
+  function buildCompareRows(container, items, type) {
+    if (!items || !items.length) {
+      container.innerHTML = `
+        <div class="compare-row">
+          <strong>暂无</strong>
+          <span class="delta flat">—</span>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = items.map(item => `
+      <div class="compare-row">
+        <strong>${item.name}</strong>
+        <span class="delta ${type === 'up' ? 'up' : 'down'}">${item.delta}</span>
+      </div>
+    `).join('');
+
+    [...container.querySelectorAll('.compare-row')].forEach((row, i) => {
+      if (!row.animate) return;
+      row.animate([
+        { opacity: 0, transform: 'translateY(10px) scale(0.95)' },
+        { opacity: 1, transform: 'translateY(0) scale(1.03)' },
+        { opacity: 1, transform: 'translateY(0) scale(1)' }
+      ], {
+        duration: 480,
+        delay: i * 45,
+        easing: 'cubic-bezier(0.34, 1.65, 0.64, 1)',
+        fill: 'backwards'
+      });
+    });
+  }
+
+  function renderScoreCompare(key, animate = true) {
     const d = scoreData[key] || scoreData.math;
-    const avgNow = document.getElementById('avgNow');
-    const avgLast = document.getElementById('avgLast');
-    const avgDelta = document.getElementById('avgDelta');
-    const kingName = document.getElementById('kingName');
-    const kingScore = document.getElementById('kingScore');
-    const progressList = document.getElementById('progressList');
-    const regressList = document.getElementById('regressList');
 
-    avgNow.textContent = d.avgNow;
-    avgLast.textContent = d.avgLast;
-    avgDelta.textContent = d.avgDelta;
-    avgDelta.className = `delta ${d.up ? 'up' : 'down'}`;
+    animateAvgTo(d.avg, !animate);
+    avgLastEl.textContent = d.avgLast;
+    avgDeltaEl.textContent = d.avgDelta;
+    avgDeltaEl.className = `delta ${d.up ? 'up' : 'down'}`;
 
-    kingName.textContent = d.kingName;
-    kingScore.textContent = d.kingScore;
+    if (animate && avgDeltaEl.animate) {
+      avgDeltaEl.animate([
+        { transform: 'scale(1)' },
+        { transform: 'scale(1.18)' },
+        { transform: 'scale(1)' }
+      ], { duration: 420, easing: 'cubic-bezier(0.34, 1.78, 0.64, 1)' });
+    }
 
-    progressList.innerHTML = d.progress.map(item => `
-      <div class="compare-row">
-        <strong>${item.name}</strong>
-        <span class="delta up">${item.delta}</span>
-      </div>
-    `).join('');
+    kingNameEl.textContent = d.kingName;
+    kingScoreEl.textContent = d.kingScore;
 
-    regressList.innerHTML = d.regress.map(item => `
-      <div class="compare-row">
-        <strong>${item.name}</strong>
-        <span class="delta down">${item.delta}</span>
-      </div>
-    `).join('');
+    if (animate && kingNameEl.animate) {
+      kingNameEl.animate([
+        { opacity: 0, transform: 'translateY(6px) scale(0.96)' },
+        { opacity: 1, transform: 'translateY(0) scale(1.05)' },
+        { opacity: 1, transform: 'translateY(0) scale(1)' }
+      ], { duration: 460, easing: 'cubic-bezier(0.34, 1.65, 0.64, 1)' });
+    }
+
+    buildCompareRows(progressListEl, d.progress, 'up');
+    buildCompareRows(regressListEl, d.regress, 'down');
   }
 
   const subjectTabs = document.getElementById('subjectTabs');
+  const scoreGrid = document.getElementById('scoreGrid');
+  const importBtn = document.getElementById('importScoreBtn');
+  let currentSubjectKey = 'math';
+  let scoreRevealed = false;
+
   subjectTabs.addEventListener('click', (e) => {
     const btn = e.target.closest('.subject-tab');
     if (!btn) return;
     subjectTabs.querySelectorAll('.subject-tab').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
-    renderScoreCompare(btn.dataset.subject);
+    currentSubjectKey = btn.dataset.subject;
+    popEl(btn, 0.92);
+    renderScoreCompare(currentSubjectKey, true);
   });
-  renderScoreCompare('math');
 
-  /* 9. 手风琴：弹性更大的 rAF 高度弹簧 + 内部果冻缩放 */
+  function revealScoreCompare() {
+    if (scoreRevealed) return;
+    scoreRevealed = true;
+
+    subjectTabs.classList.remove('is-hidden');
+    scoreGrid.classList.remove('is-hidden');
+
+    requestAnimationFrame(() => {
+      if (scoreGrid.animate) {
+        scoreGrid.animate([
+          { opacity: 0, transform: 'translateY(18px) scale(0.96)' },
+          { opacity: 1, transform: 'translateY(0) scale(1.03)', offset: 0.62 },
+          { opacity: 1, transform: 'translateY(0) scale(1)' }
+        ], {
+          duration: 760,
+          easing: 'cubic-bezier(0.22, 1.35, 0.36, 1)'
+        });
+      }
+      if (subjectTabs.animate) {
+        subjectTabs.animate([
+          { opacity: 0, transform: 'translateY(8px) scale(0.95)' },
+          { opacity: 1, transform: 'translateY(0) scale(1.02)' },
+          { opacity: 1, transform: 'translateY(0) scale(1)' }
+        ], {
+          duration: 620,
+          easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)'
+        });
+      }
+    });
+  }
+
+  function importDemoScores() {
+    const lastRows = [
+      ['林知夏', 90], ['陈屿', 78], ['周眠', 82], ['苏禾', 77],
+      ['许言', 80], ['沈念', 76], ['江川', 75]
+    ];
+    const nowRows = [
+      ['林知夏', 96], ['陈屿', 92], ['周眠', 88], ['苏禾', 85],
+      ['许言', 72], ['沈念', 70], ['江川', 74]
+    ];
+
+    const avgNow = nowRows.reduce((s, r) => s + r[1], 0) / nowRows.length;
+    const avgLast = lastRows.reduce((s, r) => s + r[1], 0) / lastRows.length;
+    const delta = avgNow - avgLast;
+    const king = [...nowRows].sort((a, b) => b[1] - a[1])[0];
+
+    const lastMap = new Map(lastRows);
+    const diffs = nowRows.map(([name, score]) => ({
+      name,
+      delta: score - (lastMap.get(name) || score)
+    }));
+
+    const progress = diffs.filter(d => d.delta > 0).sort((a, b) => b.delta - a.delta).slice(0, 3);
+    const regress = diffs.filter(d => d.delta < 0).sort((a, b) => a.delta - b.delta).slice(0, 3);
+    const fmt = n => `${n >= 0 ? '+' : ''}${Math.round(n)}`;
+
+    scoreData[currentSubjectKey] = {
+      avg: Number(avgNow.toFixed(1)),
+      avgLast: `上次 ${avgLast.toFixed(1)}`,
+      avgDelta: `${delta >= 0 ? '+' : ''}${delta.toFixed(1)}`,
+      up: delta >= 0,
+      kingName: king[0],
+      kingScore: `${king[1]} 分 · 班级第 1`,
+      progress: progress.map(p => ({ name: p.name, delta: fmt(p.delta) })),
+      regress: regress.map(p => ({ name: p.name, delta: fmt(p.delta) }))
+    };
+
+    revealScoreCompare();
+    renderScoreCompare(currentSubjectKey, true);
+    importBtn.classList.add('is-open');
+    showToast('已一键导入成绩并完成对比');
+    popEl(importBtn, 0.92);
+  }
+
+  importBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    importDemoScores();
+  });
+
+  renderScoreCompare('math', false);
+
+  /* 11. 手风琴：标题不弹，展开/关闭都回弹 */
   function springHeightStep(pos, vel, target, k, c, h) {
     const a = -k * (pos - target) - c * vel;
     vel += a * h;
@@ -2509,6 +3122,7 @@
 
   function animateAccordion(details) {
     const panel = details.querySelector(':scope > .accordion-panel');
+    const inner = panel ? panel.querySelector(':scope > .accordion-inner') : null;
     if (!panel) return;
 
     if (details._raf) {
@@ -2519,12 +3133,27 @@
       clearTimeout(details._animTimer);
       details._animTimer = null;
     }
+    if (inner && inner.getAnimations) {
+      inner.getAnimations().forEach(a => a.cancel());
+    }
 
     const isOpen = details.classList.contains('is-open');
 
     if (!isOpen) {
-      // 展开：低阻尼高度弹簧，允许明显过冲回弹
       details.open = true;
+
+      if (inner && inner.animate) {
+        inner.animate([
+          { transform: 'translate3d(0,-8px,0) scale(0.94)', opacity: 0 },
+          { transform: 'translate3d(0,3px,0) scale(1.04)', opacity: 1, offset: 0.55 },
+          { transform: 'translate3d(0,0,0) scale(0.985)', opacity: 1, offset: 0.8 },
+          { transform: 'translate3d(0,0,0) scale(1)', opacity: 1 }
+        ], {
+          duration: 720,
+          easing: 'cubic-bezier(0.22, 1.35, 0.36, 1)'
+        });
+      }
+
       details.classList.add('is-open');
 
       const startH = panel.getBoundingClientRect().height;
@@ -2533,10 +3162,9 @@
       let vel = 260;
       let last = performance.now();
       const k = 210;
-      const c = 13.2;
+      const c = 13.0;
 
       panel.style.height = `${startH}px`;
-      details._opening = true;
 
       function tickOpen(now) {
         if (!details.classList.contains('is-open')) return;
@@ -2551,7 +3179,6 @@
           [pos, vel] = springHeightStep(pos, vel, targetH, k, c, h);
         }
 
-        // 限制过度过冲，避免出现大幅空白断裂
         const maxH = targetH * 1.09 + 18;
         if (pos > maxH) { pos = maxH; vel *= 0.35; }
         if (pos < 0) { pos = 0; vel *= 0.3; }
@@ -2562,7 +3189,6 @@
         if (settled) {
           panel.style.height = 'auto';
           details._raf = null;
-          details._opening = false;
           return;
         }
         details._raf = requestAnimationFrame(tickOpen);
@@ -2578,17 +3204,30 @@
             details._raf = null;
           }
         }
-      }, 980);
+      }, 1000);
     } else {
-      // 收起：先弹性保持当前高度，再带一点回弹压回 0
-      const startH = panel.getBoundingClientRect().height;
-      let pos = startH;
-      let vel = -80;
-      let last = performance.now();
-      const k = 230;
-      const c = 16.5;
+      if (inner && inner.animate) {
+        inner.animate([
+          { transform: 'translate3d(0,0,0) scale(1)', opacity: 1 },
+          { transform: 'translate3d(0,-2px,0) scale(1.025, 0.975)', opacity: 1, offset: 0.3 },
+          { transform: 'translate3d(0,4px,0) scale(0.96, 1.04)', opacity: 0.85, offset: 0.62 },
+          { transform: 'translate3d(0,0,0) scale(0.94)', opacity: 0 }
+        ], {
+          duration: 620,
+          easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)'
+        });
+      }
 
       details.classList.remove('is-open');
+
+      const startH = panel.getBoundingClientRect().height;
+      let pos = startH;
+      let vel = -380;
+      let bounces = 0;
+      let last = performance.now();
+      const k = 170;
+      const c = 10.5;
+
       panel.style.height = `${startH}px`;
 
       function tickClose(now) {
@@ -2604,10 +3243,16 @@
           [pos, vel] = springHeightStep(pos, vel, 0, k, c, h);
         }
 
+        if (pos < 0 && bounces < 2) {
+          pos = 0;
+          vel = Math.abs(vel) * 0.66 + 36;
+          bounces++;
+        }
+
         if (pos < 0) pos = 0;
         panel.style.height = `${pos.toFixed(2)}px`;
 
-        const settled = Math.abs(pos) < 0.35 && Math.abs(vel) < 2.0;
+        const settled = bounces >= 2 && Math.abs(pos) < 0.6 && Math.abs(vel) < 3.0;
         if (settled) {
           details.open = false;
           panel.style.height = '';
@@ -2628,7 +3273,7 @@
             details._raf = null;
           }
         }
-      }, 920);
+      }, 1300);
     }
   }
 
@@ -2638,10 +3283,11 @@
     const details = summary.closest('details.release-card, details.faq-item');
     if (!details) return;
     e.preventDefault();
+    // 标题不弹，只让展开框回弹
     animateAccordion(details);
   });
 
-  /* 10. 更新日志 */
+  /* 12. 更新日志 */
   const changelogList = document.getElementById('changelogList');
   const fallbackReleases = [
     {
@@ -2762,7 +3408,235 @@
     })
     .catch(() => {});
 
-  /* 11. 标题解码：延迟启动 + OS 蓝色 + 字距稍大且稳定 */
+  /* 13. 橡皮筋文字：拆字符 + 阻尼10弹簧 */
+  const elasticGroups = [];
+  let activeElastic = null;
+  let elasticRaf = null;
+  let elasticLast = 0;
+
+  function registerElasticChars(chars, root) {
+    if (!chars || !chars.length) return null;
+    const group = {
+      root,
+      chars: chars.map(el => ({
+        el,
+        sy: 1,
+        vy: 0,
+        targetSy: 1
+      }))
+    };
+    elasticGroups.push(group);
+
+    chars.forEach((el, index) => {
+      if (!el || el.dataset.elasticBound) return;
+      el.dataset.elasticBound = '1';
+      el.classList.add('elastic-char');
+      el.addEventListener('pointerdown', (e) => startElasticDrag(e, group, index));
+    });
+
+    return group;
+  }
+
+  function updateElasticTargets(clientY) {
+    if (!activeElastic) return;
+    const { group, index, startY, baseHeight, centers, falloff } = activeElastic;
+
+    const maxAmount = 1.2; // 2.2 - 1
+    const maxDy = baseHeight * 1.25 * maxAmount;
+    const rawDy = Math.max(0, clientY - startY);
+    const dy = Math.min(rawDy, maxDy); // 到极限后固定，不再随抖动变化
+    const amount = dy / (baseHeight * 1.25);
+    const maxScale = 1 + amount;
+
+    group.chars.forEach((ch, i) => {
+      const dist = Math.abs(centers[i] - centers[index]);
+      const factor = Math.exp(-dist / falloff);
+      const newTarget = 1 + (maxScale - 1) * factor;
+
+      // 死区：微小变化不更新 target，避免极限处持续抖动
+      if (Math.abs(newTarget - ch.targetSy) > 0.002) {
+        ch.targetSy = newTarget;
+      }
+    });
+  }
+
+  function onElasticPointerMove(e) {
+    if (!activeElastic) return;
+    if (e.cancelable) e.preventDefault();
+    updateElasticTargets(e.clientY);
+    ensureElasticLoop();
+  }
+
+  function endElasticDrag() {
+    if (!activeElastic) return;
+    const group = activeElastic.group;
+    group.chars.forEach(ch => { ch.targetSy = 1; });
+    activeElastic = null;
+    window.removeEventListener('pointermove', onElasticPointerMove);
+    window.removeEventListener('pointerup', endElasticDrag);
+    window.removeEventListener('pointercancel', endElasticDrag);
+    ensureElasticLoop();
+  }
+
+  function startElasticDrag(e, group, index) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (activeElastic) endElasticDrag();
+
+    const centers = group.chars.map(ch => {
+      const r = ch.el.getBoundingClientRect();
+      return r.left + r.width / 2;
+    });
+
+    const fs = parseFloat(getComputedStyle(group.chars[index].el).fontSize) || 40;
+    const baseHeight = fs * 1.05;
+
+    activeElastic = {
+      group,
+      index,
+      startY: e.clientY,
+      baseHeight,
+      falloff: Math.max(120, fs * 3.1),
+      centers
+    };
+
+    group.chars.forEach(ch => { ch.targetSy = 1; });
+    updateElasticTargets(e.clientY);
+
+    window.addEventListener('pointermove', onElasticPointerMove, { passive: false });
+    window.addEventListener('pointerup', endElasticDrag);
+    window.addEventListener('pointercancel', endElasticDrag);
+
+    ensureElasticLoop();
+  }
+
+  function elasticTick(now) {
+    elasticRaf = null;
+    if (!elasticLast) elasticLast = now;
+    let dt = (now - elasticLast) / 1000;
+    elasticLast = now;
+    if (!Number.isFinite(dt) || dt <= 0) dt = 0.016;
+    dt = Math.min(dt, 0.032);
+
+    const sub = 8;
+    const h = dt / sub;
+    const stiffness = 220;
+    const damping = 10;
+    let anyMoving = false;
+
+    for (const g of elasticGroups) {
+      const isActiveGroup = activeElastic && activeElastic.group === g;
+      for (const ch of g.chars) {
+        const target = isActiveGroup ? ch.targetSy : 1;
+
+        // 接近目标时直接吸附，避免无限微振
+        if (Math.abs(ch.sy - target) < 0.0015 && Math.abs(ch.vy) < 0.02) {
+          if (ch.sy !== target || ch.vy !== 0) {
+            ch.sy = target;
+            ch.vy = 0;
+            const sx = 1 - (ch.sy - 1) * 0.16;
+            ch.el.style.transform = ch.sy === 1
+              ? ''
+              : `scaleY(${ch.sy.toFixed(4)}) scaleX(${sx.toFixed(4)})`;
+          }
+          continue;
+        }
+
+        if (Math.abs(ch.sy - target) > 0.0004 || Math.abs(ch.vy) > 0.0015) {
+          for (let i = 0; i < sub; i++) {
+            const a = -stiffness * (ch.sy - target) - damping * ch.vy;
+            ch.vy += a * h;
+            ch.sy += ch.vy * h;
+
+            if (ch.sy > 2.2) {
+              ch.sy = 2.2;
+              if (ch.vy > 0) ch.vy = 0;
+            }
+            if (ch.sy < 0.55) {
+              ch.sy = 0.55;
+              if (ch.vy < 0) ch.vy = 0;
+            }
+          }
+
+          const sx = 1 - (ch.sy - 1) * 0.16;
+          ch.el.style.transform = `scaleY(${ch.sy.toFixed(4)}) scaleX(${sx.toFixed(4)})`;
+          anyMoving = true;
+        } else if (ch.sy !== 1 || ch.vy !== 0) {
+          ch.sy = 1;
+          ch.vy = 0;
+          ch.el.style.transform = '';
+        }
+      }
+    }
+
+    // 关键：删掉 activeElastic 强制 anyMoving
+    // 按住不动时弹簧收敛后会自然停止；再次移动时 pointermove 会重新启动
+    if (anyMoving) {
+      elasticRaf = requestAnimationFrame(elasticTick);
+    } else {
+      elasticLast = 0;
+    }
+  }
+
+  function ensureElasticLoop() {
+    if (elasticRaf) return;
+    elasticLast = performance.now();
+    elasticRaf = requestAnimationFrame(elasticTick);
+  }
+
+  function splitElasticTitle(root) {
+    if (!root || root.dataset.elasticSplit) return [];
+    root.dataset.elasticSplit = '1';
+
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+
+    const textNodes = [];
+    while (walker.nextNode()) textNodes.push(walker.currentNode);
+
+    textNodes.forEach(node => {
+      const text = node.nodeValue;
+      const frag = document.createDocumentFragment();
+
+      for (const ch of text) {
+        if (/\s/.test(ch)) {
+          frag.appendChild(document.createTextNode(ch));
+        } else {
+          const span = document.createElement('span');
+          span.className = 'elastic-char';
+          span.textContent = ch;
+          frag.appendChild(span);
+        }
+      }
+
+      node.parentNode.replaceChild(frag, node);
+    });
+
+    root.querySelectorAll('.accent').forEach(accent => accent.classList.add('accent-split'));
+
+    return [...root.querySelectorAll('.elastic-char')];
+  }
+
+  function initElasticTitles() {
+    const roots = [
+      ...document.querySelectorAll('.manifesto h2'),
+      ...document.querySelectorAll('.section-head h3'),
+      ...document.querySelectorAll('.download-section h2')
+    ];
+
+    roots.forEach(root => {
+      const chars = splitElasticTitle(root);
+      if (chars.length) registerElasticChars(chars, root);
+    });
+  }
+
+  /* 14. 标题解码（hero）+ 解码字符也支持橡皮筋 */
   function initDecodeTitle() {
     const el = document.getElementById('heroTitle');
     if (!el) return;
@@ -2804,6 +3678,9 @@
 
     el.appendChild(ghost);
     el.appendChild(live);
+
+    // 首页每个字符也包层并支持橡皮筋
+    registerElasticChars(liveChars, el);
 
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
@@ -2893,9 +3770,9 @@
       });
     }
 
-    // 进入页面先停一会儿再开始解码，不立刻乱跳
     window.setTimeout(() => {
       if (finished) return;
+
       scrambleTimer = setInterval(() => {
         if (finished) return;
         liveChars.forEach((span, i) => {
@@ -2937,7 +3814,12 @@
   }
 
   requestAnimationFrame(() => {
+    initElasticTitles();
     initDecodeTitle();
+    requestAnimationFrame(() => {
+      syncActiveNavByScroll();
+      updateOnScrollFrame();
+    });
   });
 })();
 </script>
