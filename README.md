@@ -1,5 +1,10 @@
 <a id="top"></a>
 
+<div align="center">
+  <img src="assets/logo.png" width="140" alt="PickOS Logo" style="border-radius: 24px;" />
+  <h1>PickOS 班级管理系统</h1>
+</div>
+
 <p align="center">
   <b>简体中文</b> | <a href="#english">English</a>
 </p>
@@ -248,6 +253,11 @@ PickOS/
 ---
 
 <a id="english"></a>
+
+<div align="center">
+  <img src="assets/logo.png" width="140" alt="PickOS Logo" style="border-radius: 24px;" />
+  <h1>PickOS Class Management System</h1>
+</div>
 
 <p align="center">
   <a href="#top">简体中文</a> | <b>English</b>
