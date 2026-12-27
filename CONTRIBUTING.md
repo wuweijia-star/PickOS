@@ -13,6 +13,14 @@
 3. 创建新的分支：`git checkout -b feature/your-feature-name`。
 4. 确保你的代码符合 Python PEP8 规范，且经过本地测试。
 5. 提交更改并推送到你的 Fork 仓库，然后向 `main` 分支发起 PR。
+6. 请勿把 `user/` 目录、真实学生名单/成绩数据，或打包产物 `dist/`、`Output/` 提交到 PR。
+
+## ✅ 提交前检查
+
+- 不包含真实学生姓名、成绩、班级名单等隐私数据
+- 不包含 `user/`、`dist/`、`Output/` 等本地运行或打包目录
+- 已在本地运行 `python main.pyw` 验证功能正常
+- UI 修改尽量与现有 Fluent Widgets 风格一致
 
 ## 🎨 代码风格
 * 保持中文注释清晰，尤其是在复杂的积分和成绩计算逻辑处。
