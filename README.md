@@ -1,35 +1,47 @@
 <a id="top"></a>
 
-**简体中文** | [English](#english)
+<p align="center">
+  <b>简体中文</b> | <a href="#english">English</a>
+</p>
 
 <div align="center">
-  <img src="assets/logo.png" width="120" alt="PickOS Logo" />
+  <img src="assets/logo.png" width="112" alt="PickOS Logo" />
   <h1>PickOS 班级管理系统</h1>
+  <p>一款面向中学班主任 / 班干部的离线班级积分与成绩管理工具</p>
 </div>
 
-> 一款面向中学班主任 / 班干部的班级积分与成绩管理工具。
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
+  <img src="https://img.shields.io/badge/PyQt6-6.5+-41CD52?style=for-the-badge&logo=qt&logoColor=white" alt="PyQt6" />
+  <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey?style=for-the-badge" alt="Platform" />
+  <img src="https://img.shields.io/badge/License-GPLv3-orange?style=for-the-badge" alt="License" />
+</p>
 
-![Python](https://img.shields.io/badge/Python-3.12-blue)
-![PyQt6](https://img.shields.io/badge/PyQt6-6.5+-green)
-![License](https://img.shields.io/badge/License-GPLv3-orange)
-![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
-
-[![Download](https://img.shields.io/github/v/release/wuweijia-star/PickOS?label=下载最新版&style=for-the-badge&color=2ea44f)](https://github.com/wuweijia-star/PickOS/releases/latest)
+<p align="center">
+  <a href="https://wuweijia-star.github.io/PickOS/">
+    <img src="https://img.shields.io/badge/在线体验-GitHub%20Pages-0066ff?style=for-the-badge&logo=githubpages&logoColor=white" alt="Website" />
+  </a>
+  <a href="https://github.com/wuweijia-star/PickOS/releases/latest">
+    <img src="https://img.shields.io/github/v/release/wuweijia-star/PickOS?label=下载最新版&style=for-the-badge&color=2ea44f" alt="Download" />
+  </a>
+</p>
 
 <div align="center">
-  <img src="assets/demo.gif" width="80%" alt="PickOS 演示动图" />
+  <img src="assets/demo.gif" width="86%" alt="PickOS 演示动图" />
 </div>
 
-PickOS 完全离线运行，所有数据均保存在本机 `user/` 目录中，不上传任何服务器。
+> **PickOS 完全离线运行**，所有数据均保存在本机 `user/` 目录中，不上传任何服务器。
+
+---
 
 ## ✨ 功能简介
 
-- 📝 **积分录入**：支持单条 / 连续批量录入，提供事由管理、折扣与赋分
+- 📝 **积分录入**：单条 / 连续批量录入，支持事由管理、折扣与赋分
 - 📊 **排行榜**：实时排名、搜索高亮、单科王
 - 🎯 **成绩总览**：本次与上次成绩对比、进步 / 退步榜、考试加分规则
-- 📅 **首页看板**：便签、日历、倒计时、设备监控、签到
+- 📅 **首页看板**：便签、日历、高考倒计时、设备监控、签到
 - 🏆 **等级与成就**：20 级经验体系 + 40+ 成就系统
-- 🔐 **密码保护 / 智能解锁**：支持 U 盘插入自动解锁
+- 🔐 **密码保护 / 智能解锁**：支持密码验证与 U 盘插入自动解锁
 - 🧭 **首次启动引导**：Hello 动画、用户协议 / 隐私政策确认、快捷方式 / 名单 / 科目 / 密码一键配置
 - 🎨 **主题切换**：深色 / 浅色 / 自定义
 - 💾 **数据管理**：导出 Excel、自动备份、存储空间分析
@@ -42,7 +54,7 @@ PickOS 完全离线运行，所有数据均保存在本机 `user/` 目录中，�
   <img src="assets/dashboard-dark.png" width="49%" alt="首页看板 - 深色模式" />
 </div>
 <div align="center">
-  <i>沉浸式首页看板：集成便签、高考倒计时、硬件监控与积分统计（支持浅色/深色无缝切换）</i>
+  <sub>沉浸式首页看板：集成便签、高考倒计时、硬件监控与积分统计，支持浅色 / 深色无缝切换</sub>
 </div>
 <br/>
 
@@ -51,21 +63,25 @@ PickOS 完全离线运行，所有数据均保存在本机 `user/` 目录中，�
   <img src="assets/about-dark.png" width="49%" alt="系统信息 - 深色模式" />
 </div>
 <div align="center">
-  <i>完善的版本信息、设备运行时间监控与开源许可展示</i>
+  <sub>完善的版本信息、设备运行时间监控与开源许可展示</sub>
 </div>
 <br/>
 
 <div align="center">
-  <img src="assets/password-lock.gif" width="80%" alt="密码保护 - 安全验证" />
+  <img src="assets/password-lock.gif" width="96%" alt="密码保护 - 安全验证" />
 </div>
 <div align="center">
-  <i>隐私安全防护：支持密码验证，结合 U 盘智能解锁，全方位保护学生数据</i>
+  <sub>隐私安全防护：支持密码验证，结合 U 盘智能解锁，全方位保护学生数据</sub>
 </div>
+
+---
 
 ## 🖥️ 运行环境
 
 - **Python 3.12+**（源码运行）
 - **操作系统**：Windows 10 / 11（主要支持）/ macOS / Linux
+
+---
 
 ## 🚀 快速开始
 
@@ -85,7 +101,7 @@ PickOS_Setup_vX.Y.Z_win64.exe
 2. **安装过程不需要管理员权限**，默认安装到当前用户目录，不会触发 UAC 权限拦截。
 3. 从旧版本升级时，安装包会自动覆盖旧程序与运行库，**不会删除 `user` 数据文件夹**。
 4. 自动更新会保留 `user/data`、`user/exports`、`user/backups` 等用户数据。
-5. 新版本发布后，打开软件并点击「设置 -> 检查更新」，即可一键下载并静默升级。
+5. 新版本发布后，打开软件并点击「设置 → 检查更新」，即可一键下载并静默升级。
 
 自动更新调用安装包时使用以下静默参数：
 
@@ -104,6 +120,8 @@ python main.pyw
 
 > 也可以直接双击 `build.bat` 快速打包生成免安装绿色版 exe。
 
+---
+
 ## 📁 项目结构
 
 ```text
@@ -111,13 +129,15 @@ PickOS/
 ├── main.pyw              # 主程序
 ├── build.bat             # Windows 本地打包脚本
 ├── requirements.txt      # 依赖清单
-├── LICENSE               # GPLv3 协议
 ├── README.md
 ├── EULA.md               # 用户协议
 ├── PRIVACY.md            # 隐私政策
 ├── CONTRIBUTING.md       # 贡献指南
 ├── SECURITY.md           # 安全策略
-├── assets/               # 演示图片/动图等资源
+├── LICENSE               # GPLv3 协议
+├── .github/              # Issue 模板与仓库配置
+├── assets/               # 演示图片 / 动图等资源
+├── docs/                 # GitHub Pages 落地页
 ├── dist/                 # 打包后生成的运行目录（包含所有依赖）
 ├── Output/               # Inno Setup 生成的 .exe 安装包目录
 └── user/                 # 首次启动后自动生成（已加入 .gitignore）
@@ -125,6 +145,8 @@ PickOS/
     ├── exports/          # 导出的 Excel 表格
     └── backups/          # 自动备份的数据
 ```
+
+---
 
 ## 📄 数据存储
 
@@ -137,27 +159,33 @@ PickOS/
 | `user/data/班级积分记录.csv` | 积分原始记录 |
 | `user/data/notes.json` | 首页便签 |
 
+---
+
 ## ❓ 常见问题 (FAQ)
 
-**1. 换电脑了，怎么把数据迁移过去？**
-答：直接把你旧电脑上整个 `user` 文件夹（包含所有名单、成绩和积分）复制到新电脑的 PickOS 目录下即可。
+**1. 换电脑了，怎么把数据迁移过去？**  
+直接把你旧电脑上整个 `user` 文件夹（包含所有名单、成绩、积分与配置）复制到新电脑的 PickOS 目录下即可。
 
-**2. 为什么 Windows 会弹出“已保护你的电脑”拦截提示？**
-答：由于本软件由个人开源开发，尚未购买昂贵的商业数字签名证书，Windows Defender SmartScreen 可能会将新发布的文件识别为“未知发布者”。
-**解决办法**：在弹窗中点击 **“更多信息”**，然后点击 **“仍要运行”** 即可。未来的版本我们正在尝试接入开源签名（SignPath），感谢理解。
+**2. 为什么 Windows 会弹出“已保护你的电脑”拦截提示？**  
+由于本软件由个人开源开发，尚未购买商业数字签名证书，Windows Defender SmartScreen 可能会将新发布的文件识别为“未知发布者”。
 
-**3. 为什么杀毒软件（如 360、火绒）会误报？**
-答：本软件通过开源代码和 PyQt6 打包，无任何恶意行为。由于打包工具和缺乏商业签名的特性，部分严格的杀毒软件可能会误报。如遇此情况，请在杀毒软件中将本软件添加为信任。
+**解决办法**：在弹窗中点击 **“更多信息”**，然后点击 **“仍要运行”** 即可。未来版本正在尝试接入开源签名（SignPath），感谢理解。
 
-**解决办法**：在弹窗中点击 **“更多信息”**，然后点击 **“仍要运行”** 即可。
+**3. 为什么杀毒软件（如 360、火绒）会误报？**  
+本软件通过开源代码和 PyQt6 打包，无任何恶意行为。由于打包工具和缺乏商业签名的特性，部分严格的杀毒软件可能会误报。如遇此情况，请在杀毒软件中将本软件添加为信任。
 
 <div align="center">
   <img src="assets/smartscreen-1.png" width="48%" alt="第一步：点击更多信息" />
   <img src="assets/smartscreen-2.png" width="48%" alt="第二步：点击仍要运行" />
 </div>
 
-**4. 软件需要联网吗？会泄露学生隐私吗？**
-答：完全离线运行！除了您主动点击“检查更新”时会访问 GitHub 接口外，软件没有任何网络请求，所有数据仅保存在您本地电脑中。
+**4. 软件需要联网吗？会泄露学生隐私吗？**  
+完全离线运行。除了你主动点击“检查更新”时会访问 GitHub 接口外，软件没有任何网络请求，所有数据仅保存在本地电脑中。
+
+**5. 发现安全漏洞怎么办？**  
+请勿直接公开提交 Issue，优先通过仓库 **Security → Report a vulnerability** 私下报告，或参考 [SECURITY.md](SECURITY.md) 中的联系方式。
+
+---
 
 ## ⚖️ 开源协议
 
@@ -171,10 +199,16 @@ PickOS/
 
 完整协议见 [LICENSE](LICENSE)。
 
+---
+
 ## 📜 用户协议与隐私政策
 
 - 用户协议：[查看 EULA.md](https://github.com/wuweijia-star/PickOS/blob/main/EULA.md)
 - 隐私政策：[查看 PRIVACY.md](https://github.com/wuweijia-star/PickOS/blob/main/PRIVACY.md)
+- 贡献指南：[查看 CONTRIBUTING.md](CONTRIBUTING.md)
+- 安全策略：[查看 SECURITY.md](SECURITY.md)
+
+---
 
 ## 🙏 致谢
 
@@ -184,6 +218,8 @@ PickOS/
 - [Inno Setup](https://jrsoftware.org/isinfo.php) —— Windows 安装包制作工具
 - [SignPath Foundation](https://signpath.org/) —— 免费提供 Windows 安装包的数字签名
 
+---
+
 ## 🐛 反馈与贡献
 
 - 提交 Issue：[GitHub Issues](https://github.com/wuweijia-star/PickOS/issues)
@@ -192,47 +228,62 @@ PickOS/
 - 提交 PR：欢迎，但请遵循 GPLv3
 - 提交前建议先搜索是否已有相似 Issue
 
+---
+
 ## 📮 联系方式
 
 - 作者：wuweijia-star
 - 邮箱：2892065430@qq.com
 - 版权：Copyright © 2026 wuweijia-star · GPLv3
 - 仓库：[https://github.com/wuweijia-star/PickOS](https://github.com/wuweijia-star/PickOS)
+- 落地页：[https://wuweijia-star.github.io/PickOS/](https://wuweijia-star.github.io/PickOS/)
 
 ---
 
 <a id="english"></a>
 
-[简体中文](#top) | **English**
+<p align="center">
+  <a href="#top">简体中文</a> | <b>English</b>
+</p>
 
 <div align="center">
-  <img src="assets/logo.png" width="120" alt="PickOS Logo" />
+  <img src="assets/logo.png" width="112" alt="PickOS Logo" />
   <h1>PickOS Class Management System</h1>
+  <p>An offline class points & grade management tool for middle school homeroom teachers and class officers</p>
 </div>
 
-> A class points & grade management tool tailored for middle school homeroom teachers / class officers.
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
+  <img src="https://img.shields.io/badge/PyQt6-6.5+-41CD52?style=for-the-badge&logo=qt&logoColor=white" alt="PyQt6" />
+  <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey?style=for-the-badge" alt="Platform" />
+  <img src="https://img.shields.io/badge/License-GPLv3-orange?style=for-the-badge" alt="License" />
+</p>
 
-![Python](https://img.shields.io/badge/Python-3.12-blue)
-![PyQt6](https://img.shields.io/badge/PyQt6-6.5+-green)
-![License](https://img.shields.io/badge/License-GPLv3-orange)
-![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
-
-[![Download](https://img.shields.io/github/v/release/wuweijia-star/PickOS?label=Download%20Latest&style=for-the-badge&color=2ea44f)](https://github.com/wuweijia-star/PickOS/releases/latest)
+<p align="center">
+  <a href="https://wuweijia-star.github.io/PickOS/">
+    <img src="https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-0066ff?style=for-the-badge&logo=githubpages&logoColor=white" alt="Website" />
+  </a>
+  <a href="https://github.com/wuweijia-star/PickOS/releases/latest">
+    <img src="https://img.shields.io/github/v/release/wuweijia-star/PickOS?label=Download%20Latest&style=for-the-badge&color=2ea44f" alt="Download" />
+  </a>
+</p>
 
 <div align="center">
-  <img src="assets/demo.gif" width="80%" alt="PickOS Demo GIF" />
+  <img src="assets/demo.gif" width="86%" alt="PickOS Demo GIF" />
 </div>
 
-PickOS runs fully offline. All data is stored in the local `user/` directory and is never uploaded to any server.
+> **PickOS runs fully offline.** All data is stored in the local `user/` directory and is never uploaded to any server.
+
+---
 
 ## ✨ Features
 
 - 📝 **Points Entry**: Single / continuous batch entry with reason management, discounts, and scoring
 - 📊 **Leaderboard**: Real-time ranking, search highlighting, subject champions
 - 🎯 **Grade Overview**: Current vs. previous comparison, progress / regression lists, exam bonus rules
-- 📅 **Dashboard**: Sticky notes, calendar, countdown, device monitoring, check-in
+- 📅 **Dashboard**: Sticky notes, calendar, Gaokao countdown, device monitoring, check-in
 - 🏆 **Levels & Achievements**: 20-level XP system + 40+ achievements
-- 🔐 **Password Protection / Smart Unlock**: Auto-unlock when a USB drive is plugged in
+- 🔐 **Password Protection / Smart Unlock**: Password verification and auto-unlock when a USB drive is plugged in
 - 🧭 **First-Run Guide**: Hello animation, EULA / privacy policy confirmation, one-click setup for shortcuts / roster / subjects / password
 - 🎨 **Theme Switching**: Dark / Light / Custom
 - 💾 **Data Management**: Export to Excel, auto backup, storage usage analysis
@@ -245,7 +296,7 @@ PickOS runs fully offline. All data is stored in the local `user/` directory and
   <img src="assets/dashboard-dark.png" width="49%" alt="Dashboard - Dark Mode" />
 </div>
 <div align="center">
-  <i>Immersive Dashboard: Sticky notes, Gaokao countdown, hardware monitoring, and points statistics (Seamless light/dark theme switching)</i>
+  <sub>Immersive Dashboard: sticky notes, Gaokao countdown, hardware monitoring, and points statistics with seamless light/dark switching</sub>
 </div>
 <br/>
 
@@ -254,21 +305,25 @@ PickOS runs fully offline. All data is stored in the local `user/` directory and
   <img src="assets/about-dark.png" width="49%" alt="About Page - Dark Mode" />
 </div>
 <div align="center">
-  <i>Comprehensive version info, device uptime monitoring, and open-source license display</i>
+  <sub>Version information, device uptime monitoring, and open-source license display</sub>
 </div>
 <br/>
 
 <div align="center">
-  <img src="assets/password-lock.gif" width="80%" alt="密码保护 - 安全验证" />
+  <img src="assets/password-lock.gif" width="80%" alt="Password Protection - Security Verification" />
 </div>
 <div align="center">
-  <i>Privacy & Security: Supports password verification and USB smart unlock to fully protect student data.</i>
+  <sub>Privacy & Security: password verification combined with USB smart unlock to protect student data</sub>
 </div>
+
+---
 
 ## 🖥️ Requirements
 
 - **Python 3.12+** (running from source)
 - **OS**: Windows 10 / 11 (primary support) / macOS / Linux
+
+---
 
 ## 🚀 Getting Started
 
@@ -284,11 +339,11 @@ PickOS_Setup_vX.Y.Z_win64.exe
 
 Installation & upgrade notes:
 
-1. Double-click the installer and follow the "Next" prompts.
+1. Double-click the installer and follow the prompts.
 2. **No administrator privileges are required**; it installs to the current user directory by default and does not trigger UAC prompts.
-3. When upgrading from an older version, the installer automatically overwrites the old program and runtime libraries, but **does not delete your `user` data folder**.
+3. When upgrading from an older version, the installer overwrites the old program and runtime libraries, but **does not delete your `user` data folder**.
 4. Auto-update preserves user data such as `user/data`, `user/exports`, and `user/backups`.
-5. When a new version is released, open the app and click "Settings -> Check for Updates" to download and silently upgrade in one click.
+5. After a new version is released, open the app and click **Settings → Check for Updates** to download and silently upgrade in one click.
 
 The auto-updater invokes the installer with the following silent parameters:
 
@@ -307,6 +362,8 @@ python main.pyw
 
 > You can also double-click `build.bat` to quickly build a portable green-version exe.
 
+---
+
 ## 📁 Project Structure
 
 ```text
@@ -314,13 +371,15 @@ PickOS/
 ├── main.pyw              # Main program
 ├── build.bat             # Windows local build script
 ├── requirements.txt      # Dependency list
-├── LICENSE               # GPLv3 license
 ├── README.md
 ├── EULA.md               # End User License Agreement
 ├── PRIVACY.md            # Privacy Policy
 ├── CONTRIBUTING.md       # Contributing Guidelines
 ├── SECURITY.md           # Security Policy
-├── assets/               # Demo images/gifs and other resources
+├── LICENSE               # GPLv3 license
+├── .github/              # Issue templates and repository config
+├── assets/               # Demo images / gifs and other resources
+├── docs/                 # GitHub Pages landing page
 ├── dist/                 # Build output directory (contains all dependencies)
 ├── Output/               # Inno Setup .exe installer output directory
 └── user/                 # Auto-generated on first launch (already in .gitignore)
@@ -328,6 +387,8 @@ PickOS/
     ├── exports/          # Exported Excel files
     └── backups/          # Auto-backed-up data
 ```
+
+---
 
 ## 📄 Data Storage
 
@@ -340,26 +401,33 @@ All data is stored in the `user/` folder inside the **program directory**, and i
 | `user/data/班级积分记录.csv` | Raw points records |
 | `user/data/notes.json` | Dashboard sticky notes |
 
+---
+
 ## ❓ FAQ
 
-**1. How do I migrate my data to a new computer?**
-Simply copy the entire `user` folder (containing rosters, grades, and points) from the old computer to the PickOS directory on the new computer.
+**1. How do I migrate my data to a new computer?**  
+Simply copy the entire `user` folder (containing rosters, grades, points, and configuration) from the old computer to the PickOS directory on the new computer.
 
-**2. Why does Windows show a "Windows protected your PC" warning?**
+**2. Why does Windows show a "Windows protected your PC" warning?**  
 Because this is an open-source project, we have not purchased a commercial code-signing certificate. Windows Defender SmartScreen may flag the new executable as an "unknown publisher".
 
 **Solution**: Click **"More info"** in the warning dialog and then click **"Run anyway"**.
+
+**3. Why do antivirus programs (like 360, Huorong) falsely flag the software?**  
+The software is packaged using open-source code and PyQt6 with zero malicious behavior. Due to the packaging nature and lack of commercial signatures, strict antivirus engines may falsely flag it. Please add the software to your antivirus whitelist/trust list.
 
 <div align="center">
   <img src="assets/smartscreen-1.png" width="48%" alt="Step 1: Click More info" />
   <img src="assets/smartscreen-2.png" width="48%" alt="Step 2: Click Run anyway" />
 </div>
 
-**3. Why do antivirus programs (like 360, Huorong) falsely flag the software?**
-The software is packaged using open-source code and PyQt6 with zero malicious behavior. Due to the packaging nature and lack of commercial signatures, strict antivirus engines may falsely flag it. Please add the software to your antivirus whitelist/trust list.
+**4. Does the software need the internet? Will it leak student privacy?**  
+It runs 100% offline. Except when you manually click "Check for Updates" (which accesses the GitHub API), there are no network requests. All data stays strictly on your local computer.
 
-**4. Does the software need the internet? Will it leak student privacy?**
-It runs 100% offline! Except when you manually click "Check for Updates" (which accesses the GitHub API), there are no network requests. All data stays strictly on your local computer.
+**5. How should I report a security vulnerability?**  
+Please do not open a public issue. Report it privately via **Security → Report a vulnerability** on GitHub, or follow the instructions in [SECURITY.md](SECURITY.md).
+
+---
 
 ## ⚖️ License
 
@@ -373,10 +441,16 @@ This project is open-sourced under the **GNU General Public License v3.0**.
 
 See [LICENSE](LICENSE) for the full license.
 
+---
+
 ## 📜 User Agreement & Privacy Policy
 
 - User Agreement: [View EULA.md](https://github.com/wuweijia-star/PickOS/blob/main/EULA.md)
 - Privacy Policy: [View PRIVACY.md](https://github.com/wuweijia-star/PickOS/blob/main/PRIVACY.md)
+- Contributing Guidelines: [View CONTRIBUTING.md](CONTRIBUTING.md)
+- Security Policy: [View SECURITY.md](SECURITY.md)
+
+---
 
 ## 🙏 Acknowledgements
 
@@ -386,6 +460,8 @@ See [LICENSE](LICENSE) for the full license.
 - [Inno Setup](https://jrsoftware.org/isinfo.php) — Windows installer builder
 - [SignPath Foundation](https://signpath.org/) — Free code signing for Windows installers
 
+---
+
 ## 🐛 Feedback & Contributing
 
 - Submit an Issue: [GitHub Issues](https://github.com/wuweijia-star/PickOS/issues)
@@ -394,9 +470,12 @@ See [LICENSE](LICENSE) for the full license.
 - Submit a PR: Welcome, but please comply with GPLv3
 - Please search for existing similar issues before submitting
 
+---
+
 ## 📮 Contact
 
 - Author: wuweijia-star
 - Email: 2892065430@qq.com
 - Copyright: Copyright © 2026 wuweijia-star · GPLv3
 - Repository: [https://github.com/wuweijia-star/PickOS](https://github.com/wuweijia-star/PickOS)
+- Landing Page: [https://wuweijia-star.github.io/PickOS/](https://wuweijia-star.github.io/PickOS/)
