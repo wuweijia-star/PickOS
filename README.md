@@ -4,24 +4,22 @@
   <b>简体中文</b> | <a href="#english">English</a>
 </p>
 
-<div align="center">
-  <img src="assets/logo.png" width="112" alt="PickOS Logo" />
-  <h1>PickOS 班级管理系统</h1>
-  <p>一款面向中学班主任 / 班干部的离线班级积分与成绩管理工具</p>
-</div>
+<p align="center">
+  <img src="assets/readme-header.svg" width="100%" alt="PickOS Header" />
+</p>
 
 <!-- 第一层：核心 CTA -->
 <p align="center">
   <a href="https://github.com/wuweijia-star/PickOS/releases/latest">
-    <img src="https://img.shields.io/github/v/release/wuweijia-star/PickOS?label=%E4%B8%8B%E8%BD%BD%E6%9C%80%E6%96%B0%E7%89%88&style=for-the-badge&color=2ea44f&logo=windows&logoColor=white" alt="Download Latest" />
+    <img src="https://img.shields.io/github/v/release/wuweijia-star/PickOS?label=%E4%B8%8B%E8%BD%BD%E6%9C%80%E6%96%B0%E7%89%88&style=for-the-badge&color=2ea44f&logo=windows&logoColor=white" alt="下载最新版" />
   </a>
   &nbsp;
   <a href="https://wuweijia-star.github.io/PickOS/">
-    <img src="https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E4%BD%93%E9%AA%8C-GitHub%20Pages-0066ff?style=for-the-badge&logo=githubpages&logoColor=white" alt="Live Demo" />
+    <img src="https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E4%BD%93%E9%AA%8C-GitHub%20Pages-0066ff?style=for-the-badge&logo=githubpages&logoColor=white" alt="在线体验" />
   </a>
 </p>
 
-<!-- 第二层：项目状态与元数据 -->
+<!-- 第二层：项目元数据 -->
 <p align="center">
   <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-6b7280?style=flat-square" alt="Platform" />
   <img src="https://img.shields.io/badge/License-GPLv3-6b7280?style=flat-square&logo=gnu&logoColor=white" alt="License" />
@@ -38,12 +36,12 @@
 
 ## ✨ 功能简介
 
-- 📝 **积分录入**：单条 / 连续批量录入，支持事由管理、折扣与赋分
+- 📝 **积分录入**：支持单条 / 连续批量录入，提供事由管理、折扣与赋分
 - 📊 **排行榜**：实时排名、搜索高亮、单科王
 - 🎯 **成绩总览**：本次与上次成绩对比、进步 / 退步榜、考试加分规则
-- 📅 **首页看板**：便签、日历、高考倒计时、设备监控、签到
+- 📅 **首页看板**：便签、日历、倒计时、设备监控、签到
 - 🏆 **等级与成就**：20 级经验体系 + 40+ 成就系统
-- 🔐 **密码保护 / 智能解锁**：支持密码验证与 U 盘插入自动解锁
+- 🔐 **密码保护 / 智能解锁**：支持 U 盘插入自动解锁
 - 🧭 **首次启动引导**：Hello 动画、用户协议 / 隐私政策确认、快捷方式 / 名单 / 科目 / 密码一键配置
 - 🎨 **主题切换**：深色 / 浅色 / 自定义
 - 💾 **数据管理**：导出 Excel、自动备份、存储空间分析
@@ -56,7 +54,7 @@
   <img src="assets/dashboard-dark.png" width="49%" alt="首页看板 - 深色模式" />
 </div>
 <div align="center">
-  <sub>沉浸式首页看板：集成便签、高考倒计时、硬件监控与积分统计，支持浅色 / 深色无缝切换</sub>
+  <sub>沉浸式首页看板：集成便签、高考倒计时、硬件监控与积分统计（支持浅色 / 深色无缝切换）</sub>
 </div>
 <br/>
 
@@ -255,11 +253,9 @@ PickOS/
   <a href="#top">简体中文</a> | <b>English</b>
 </p>
 
-<div align="center">
-  <img src="assets/logo.png" width="112" alt="PickOS Logo" />
-  <h1>PickOS Class Management System</h1>
-  <p>An offline class points & grade management tool for middle school homeroom teachers and class officers</p>
-</div>
+<p align="center">
+  <img src="assets/readme-header-en.svg" width="100%" alt="PickOS Header" />
+</p>
 
 <!-- Tier 1: Primary CTAs -->
 <p align="center">
@@ -292,9 +288,9 @@ PickOS/
 - 📝 **Points Entry**: Single / continuous batch entry with reason management, discounts, and scoring
 - 📊 **Leaderboard**: Real-time ranking, search highlighting, subject champions
 - 🎯 **Grade Overview**: Current vs. previous comparison, progress / regression lists, exam bonus rules
-- 📅 **Dashboard**: Sticky notes, calendar, Gaokao countdown, device monitoring, check-in
+- 📅 **Dashboard**: Sticky notes, calendar, countdown, device monitoring, check-in
 - 🏆 **Levels & Achievements**: 20-level XP system + 40+ achievements
-- 🔐 **Password Protection / Smart Unlock**: Password verification and auto-unlock when a USB drive is plugged in
+- 🔐 **Password Protection / Smart Unlock**: Auto-unlock when a USB drive is plugged in
 - 🧭 **First-Run Guide**: Hello animation, EULA / privacy policy confirmation, one-click setup for shortcuts / roster / subjects / password
 - 🎨 **Theme Switching**: Dark / Light / Custom
 - 💾 **Data Management**: Export to Excel, auto backup, storage usage analysis
@@ -307,7 +303,7 @@ PickOS/
   <img src="assets/dashboard-dark.png" width="49%" alt="Dashboard - Dark Mode" />
 </div>
 <div align="center">
-  <sub>Immersive Dashboard: sticky notes, Gaokao countdown, hardware monitoring, and points statistics with seamless light/dark switching</sub>
+  <sub>Immersive Dashboard: Sticky notes, Gaokao countdown, hardware monitoring, and points statistics (Seamless light/dark theme switching)</sub>
 </div>
 <br/>
 
@@ -316,7 +312,7 @@ PickOS/
   <img src="assets/about-dark.png" width="49%" alt="About Page - Dark Mode" />
 </div>
 <div align="center">
-  <sub>Version information, device uptime monitoring, and open-source license display</sub>
+  <sub>Comprehensive version info, device uptime monitoring, and open-source license display</sub>
 </div>
 <br/>
 
@@ -324,7 +320,7 @@ PickOS/
   <img src="assets/password-lock.gif" width="80%" alt="Password Protection - Security Verification" />
 </div>
 <div align="center">
-  <sub>Privacy & Security: password verification combined with USB smart unlock to protect student data</sub>
+  <sub>Privacy & Security: Supports password verification and USB smart unlock to fully protect student data.</sub>
 </div>
 
 ---
@@ -357,11 +353,11 @@ PickOS_Setup_vX.Y.Z_win64.exe
 
 Installation & upgrade notes:
 
-1. Double-click the installer and follow the prompts.
+1. Double-click the installer and follow the "Next" prompts.
 2. **No administrator privileges are required**; it installs to the current user directory by default and does not trigger UAC prompts.
-3. When upgrading from an older version, the installer overwrites the old program and runtime libraries, but **does not delete your `user` data folder**.
+3. When upgrading from an older version, the installer automatically overwrites the old program and runtime libraries, but **does not delete your `user` data folder**.
 4. Auto-update preserves user data such as `user/data`, `user/exports`, and `user/backups`.
-5. After a new version is released, open the app and click **Settings → Check for Updates** to download and silently upgrade in one click.
+5. When a new version is released, open the app and click "Settings -> Check for Updates" to download and silently upgrade in one click.
 
 The auto-updater invokes the installer with the following silent parameters:
 
@@ -424,7 +420,7 @@ All data is stored in the `user/` folder inside the **program directory**, and i
 ## ❓ FAQ
 
 **1. How do I migrate my data to a new computer?**  
-Simply copy the entire `user` folder (containing rosters, grades, points, and configuration) from the old computer to the PickOS directory on the new computer.
+Simply copy the entire `user` folder (containing rosters, grades, and points) from the old computer to the PickOS directory on the new computer.
 
 **2. Why does Windows show a "Windows protected your PC" warning?**  
 Because this is an open-source project, we have not purchased a commercial code-signing certificate. Windows Defender SmartScreen may flag the new executable as an "unknown publisher".
