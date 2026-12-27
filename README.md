@@ -10,20 +10,22 @@
   <p>一款面向中学班主任 / 班干部的离线班级积分与成绩管理工具</p>
 </div>
 
+<!-- 第一层：核心 CTA -->
 <p align="center">
-  <img src="https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
-  <img src="https://img.shields.io/badge/PyQt6-6.5+-41CD52?style=for-the-badge&logo=qt&logoColor=white" alt="PyQt6" />
-  <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey?style=for-the-badge" alt="Platform" />
-  <img src="https://img.shields.io/badge/License-GPLv3-orange?style=for-the-badge" alt="License" />
+  <a href="https://github.com/wuweijia-star/PickOS/releases/latest">
+    <img src="https://img.shields.io/github/v/release/wuweijia-star/PickOS?label=%E4%B8%8B%E8%BD%BD%E6%9C%80%E6%96%B0%E7%89%88&style=for-the-badge&color=2ea44f&logo=windows&logoColor=white" alt="Download Latest" />
+  </a>
+  &nbsp;
+  <a href="https://wuweijia-star.github.io/PickOS/">
+    <img src="https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E4%BD%93%E9%AA%8C-GitHub%20Pages-0066ff?style=for-the-badge&logo=githubpages&logoColor=white" alt="Live Demo" />
+  </a>
 </p>
 
+<!-- 第二层：项目状态与元数据 -->
 <p align="center">
-  <a href="https://wuweijia-star.github.io/PickOS/">
-    <img src="https://img.shields.io/badge/在线体验-GitHub%20Pages-0066ff?style=for-the-badge&logo=githubpages&logoColor=white" alt="Website" />
-  </a>
-  <a href="https://github.com/wuweijia-star/PickOS/releases/latest">
-    <img src="https://img.shields.io/github/v/release/wuweijia-star/PickOS?label=下载最新版&style=for-the-badge&color=2ea44f" alt="Download" />
-  </a>
+  <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-6b7280?style=flat-square" alt="Platform" />
+  <img src="https://img.shields.io/badge/License-GPLv3-6b7280?style=flat-square&logo=gnu&logoColor=white" alt="License" />
+  <img src="https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E8%BF%90%E8%A1%8C-%E6%95%B0%E6%8D%AE%E4%BF%9D%E5%AD%98%E5%9C%A8%E6%9C%AC%E6%9C%BA-0f766e?style=flat-square&logo=shield&logoColor=white" alt="Offline" />
 </p>
 
 <div align="center">
@@ -80,6 +82,13 @@
 
 - **Python 3.12+**（源码运行）
 - **操作系统**：Windows 10 / 11（主要支持）/ macOS / Linux
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.12+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python" />
+  <img src="https://img.shields.io/badge/PyQt6-6.5+-41CD52?style=flat-square&logo=qt&logoColor=black" alt="PyQt6" />
+  <img src="https://img.shields.io/badge/UI-PyQt--Fluent--Widgets-0066ff?style=flat-square" alt="Fluent Widgets" />
+  <img src="https://img.shields.io/badge/Data-pandas%20%2F%20openpyxl-150458?style=flat-square&logo=pandas&logoColor=white" alt="Data" />
+</p>
 
 ---
 
@@ -252,20 +261,22 @@ PickOS/
   <p>An offline class points & grade management tool for middle school homeroom teachers and class officers</p>
 </div>
 
+<!-- Tier 1: Primary CTAs -->
 <p align="center">
-  <img src="https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
-  <img src="https://img.shields.io/badge/PyQt6-6.5+-41CD52?style=for-the-badge&logo=qt&logoColor=white" alt="PyQt6" />
-  <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey?style=for-the-badge" alt="Platform" />
-  <img src="https://img.shields.io/badge/License-GPLv3-orange?style=for-the-badge" alt="License" />
+  <a href="https://github.com/wuweijia-star/PickOS/releases/latest">
+    <img src="https://img.shields.io/github/v/release/wuweijia-star/PickOS?label=Download%20Latest&style=for-the-badge&color=2ea44f&logo=windows&logoColor=white" alt="Download Latest" />
+  </a>
+  &nbsp;
+  <a href="https://wuweijia-star.github.io/PickOS/">
+    <img src="https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-0066ff?style=for-the-badge&logo=githubpages&logoColor=white" alt="Live Demo" />
+  </a>
 </p>
 
+<!-- Tier 2: Project metadata -->
 <p align="center">
-  <a href="https://wuweijia-star.github.io/PickOS/">
-    <img src="https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-0066ff?style=for-the-badge&logo=githubpages&logoColor=white" alt="Website" />
-  </a>
-  <a href="https://github.com/wuweijia-star/PickOS/releases/latest">
-    <img src="https://img.shields.io/github/v/release/wuweijia-star/PickOS?label=Download%20Latest&style=for-the-badge&color=2ea44f" alt="Download" />
-  </a>
+  <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-6b7280?style=flat-square" alt="Platform" />
+  <img src="https://img.shields.io/badge/License-GPLv3-6b7280?style=flat-square&logo=gnu&logoColor=white" alt="License" />
+  <img src="https://img.shields.io/badge/Offline-100%25%20Local-0f766e?style=flat-square&logo=shield&logoColor=white" alt="Offline" />
 </p>
 
 <div align="center">
@@ -322,6 +333,13 @@ PickOS/
 
 - **Python 3.12+** (running from source)
 - **OS**: Windows 10 / 11 (primary support) / macOS / Linux
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.12+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python" />
+  <img src="https://img.shields.io/badge/PyQt6-6.5+-41CD52?style=flat-square&logo=qt&logoColor=black" alt="PyQt6" />
+  <img src="https://img.shields.io/badge/UI-PyQt--Fluent--Widgets-0066ff?style=flat-square" alt="Fluent Widgets" />
+  <img src="https://img.shields.io/badge/Data-pandas%20%2F%20openpyxl-150458?style=flat-square&logo=pandas&logoColor=white" alt="Data" />
+</p>
 
 ---
 
