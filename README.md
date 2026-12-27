@@ -9,10 +9,6 @@
   <b>简体中文</b> | <a href="#english">English</a>
 </p>
 
-<p align="center">
-  <img src="assets/readme-header.svg" width="100%" alt="PickOS Header" />
-</p>
-
 <!-- 第一层：核心 CTA -->
 <p align="center">
   <a href="https://github.com/wuweijia-star/PickOS/releases/latest">
@@ -29,6 +25,11 @@
   <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-6b7280?style=flat-square" alt="Platform" />
   <img src="https://img.shields.io/badge/License-GPLv3-6b7280?style=flat-square&logo=gnu&logoColor=white" alt="License" />
   <img src="https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E8%BF%90%E8%A1%8C-%E6%95%B0%E6%8D%AE%E4%BF%9D%E5%AD%98%E5%9C%A8%E6%9C%AC%E6%9C%BA-0f766e?style=flat-square&logo=shield&logoColor=white" alt="Offline" />
+</p>
+
+<!-- SVG 横幅移到徽章下方 -->
+<p align="center">
+  <img src="assets/readme-header.svg" width="100%" alt="PickOS Header" />
 </p>
 
 <div align="center">
@@ -263,10 +264,6 @@ PickOS/
   <a href="#top">简体中文</a> | <b>English</b>
 </p>
 
-<p align="center">
-  <img src="assets/readme-header-en.svg" width="100%" alt="PickOS Header" />
-</p>
-
 <!-- Tier 1: Primary CTAs -->
 <p align="center">
   <a href="https://github.com/wuweijia-star/PickOS/releases/latest">
@@ -283,6 +280,11 @@ PickOS/
   <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-6b7280?style=flat-square" alt="Platform" />
   <img src="https://img.shields.io/badge/License-GPLv3-6b7280?style=flat-square&logo=gnu&logoColor=white" alt="License" />
   <img src="https://img.shields.io/badge/Offline-100%25%20Local-0f766e?style=flat-square&logo=shield&logoColor=white" alt="Offline" />
+</p>
+
+<!-- SVG 横幅移到徽章下方 -->
+<p align="center">
+  <img src="assets/readme-header-en.svg" width="100%" alt="PickOS Header" />
 </p>
 
 <div align="center">
