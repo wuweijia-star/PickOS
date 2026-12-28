@@ -30,7 +30,7 @@
     setTimeout(() => {
       veil.classList.add('is-leaving');
       setTimeout(finish, 700);
-    }, 1050 + 600);
+    }, 1050 + 1200);
   })();
 
   /* 1. 光标 */
