@@ -17,12 +17,11 @@
       return;
     }
     if (mobile) {
-      // 移动端：显示幕布但 1.2s 后淡出，只让用户看到提示语
       document.documentElement.classList.add('intro-active');
       setTimeout(() => {
         veil.classList.add('is-leaving');
-        setTimeout(finish, 600);
-      }, 1200);
+        setTimeout(finish, 700);
+      }, 2000);
       return;
     }
 
