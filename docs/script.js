@@ -1755,7 +1755,7 @@
         if (i >= blueFrom) span.classList.add('locked-blue');
       });
     }
-    window.setTimeout(() => {
+    const startDecode = () => {
       if (finished) return;
       scrambleTimer = setInterval(() => {
         if (finished) return;
@@ -1775,7 +1775,16 @@
         lockIndex++;
         if (lockIndex >= chars.length) { finishDecode(); }
       }, 50);
-    }, 820);
+    };
+
+    // 立即进入乱码状态（已在上面 renderScramble()），
+    // 解码启动等 intro:done 后再延时 820ms
+    const kickDecode = () => window.setTimeout(startDecode, 820);
+    if (introDone) {
+      kickDecode();
+    } else {
+      document.addEventListener('intro:done', kickDecode, { once: true });
+    }
     let resizeRaf = null;
     function scheduleSync() {
       if (resizeRaf) cancelAnimationFrame(resizeRaf);
@@ -1789,6 +1798,9 @@
     window.addEventListener('resize', scheduleSync);
     if (document.fonts && document.fonts.ready) { document.fonts.ready.then(scheduleSync); }
   }
+
+  initDecodeTitle();
+
     /* 15. 界面内各种框：主体不动，只拖边框 + 松手回弹 */
   const elasticBoxes = [];
   let boxRaf = null;
@@ -1947,7 +1959,6 @@
     observeReveals();
     initElasticTitles();
     initElasticBoxes();
-    initDecodeTitle();
     requestAnimationFrame(() => {
       syncActiveNavByScroll();
       updateOnScrollFrame();
