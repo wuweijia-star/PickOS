@@ -7,8 +7,30 @@
 <meta name="description" content="PickOS 是一款完全离线的班级积分与成绩管理工具，面向中学班主任与班干部。数据保存在本机，安装免管理员权限，支持 Windows / macOS / Linux。">
 <link rel="icon" href="assets/logo.png?v=2" type="image/png">
 <link rel="stylesheet" href="style.css">
+<style>
+  .intro-veil { position: fixed; inset: 0; z-index: 9998; background: #f8faff; opacity: 1; }
+  .intro-veil.is-done { display: none; }
+  @keyframes introAutoHide { to { display: none; } }
+  .intro-veil { animation: introAutoHide 0s 6s forwards; }
+</style>
+<noscript>
+  <style>.intro-veil { display: none !important; }</style>
+</noscript>
 </head>
 <body>
+<div class="intro-veil" id="introVeil" aria-hidden="true">
+  <div class="intro-veil-inner">
+    <img
+      src="assets/logo.png?v=2"
+      alt=""
+      class="intro-logo"
+      onerror="this.style.display='none'"
+    />
+    <span class="intro-name">Pick<span class="os-blue">OS</span></span>
+    <span class="intro-line"></span>
+    <span class="intro-tip">电脑端访问效果更佳</span>
+  </div>
+</div>
 <div class="bg-layer" aria-hidden="true">
   <div class="bg-grid"></div>
   <div class="bg-orb orb-1"></div>

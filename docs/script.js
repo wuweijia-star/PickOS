@@ -1,4 +1,38 @@
 (() => {
+
+  /* 0. 开场幕布 */
+  (function setupIntro() {
+    const veil = document.getElementById('introVeil');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const mobile = matchMedia('(max-width: 900px)').matches;
+
+    const finish = () => {
+      if (veil) veil.classList.add('is-done');
+      document.documentElement.classList.remove('intro-active');
+      document.dispatchEvent(new CustomEvent('intro:done'));
+    };
+
+    if (!veil || reduce) {
+      setTimeout(finish, 0);
+      return;
+    }
+    if (mobile) {
+      // 移动端：显示幕布但 1.2s 后淡出，只让用户看到提示语
+      document.documentElement.classList.add('intro-active');
+      setTimeout(() => {
+        veil.classList.add('is-leaving');
+        setTimeout(finish, 600);
+      }, 1200);
+      return;
+    }
+
+    document.documentElement.classList.add('intro-active');
+    setTimeout(() => {
+      veil.classList.add('is-leaving');
+      setTimeout(finish, 700);
+    }, 1050 + 600);
+  })();
+
   /* 1. 光标 */
   const dot = document.getElementById('cursorDot');
   const ring = document.getElementById('cursorRing');
@@ -720,8 +754,12 @@
       }
     });
   }, { threshold: 0.14 });
-  function observeReveals() { document.querySelectorAll('.reveal:not(.in)').forEach(el => io.observe(el)); }
-  observeReveals();
+
+  let introDone = false;
+  function observeReveals() {
+    if (!introDone) return;
+    document.querySelectorAll('.reveal:not(.in)').forEach(el => io.observe(el));
+  }
   /* 8. 卡片聚光（覆盖所有带渐变的框） */
   const GLOW_SELECTOR = ['.bento-card', '.score-card', '.demo-shell', '.score-compare', '.leaderboard', '.demo-controls', '.release-card', '.faq-item'] .join(',');
   function bindGlow(root = document) {
@@ -1905,7 +1943,9 @@
     boxLast = performance.now();
     boxRaf = requestAnimationFrame(boxTick);
   }
-  requestAnimationFrame(() => {
+  document.addEventListener('intro:done', () => {
+    introDone = true;
+    observeReveals();
     initElasticTitles();
     initElasticBoxes();
     initDecodeTitle();
@@ -1913,5 +1953,5 @@
       syncActiveNavByScroll();
       updateOnScrollFrame();
     });
-  });
+  }, { once: true });
 })();

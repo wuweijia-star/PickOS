@@ -603,3 +603,90 @@ details.is-open > .accordion-panel > .accordion-inner { transform: translate3d(0
   .mouse-icon::after { animation: none !important; }
   .reveal { opacity: 1; transform: none; filter: none; transition: none; }
 }
+
+/* ================= 开场幕布 ================= */
+.intro-veil {
+  display: grid;
+  place-items: center;
+  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity;
+}
+
+.intro-veil.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.intro-veil-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  opacity: 0;
+  transform: translateY(10px) scale(0.98);
+  animation: introIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
+}
+
+@keyframes introIn {
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.intro-logo {
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+  border-radius: 18px;
+  filter: drop-shadow(0 16px 28px rgba(0, 88, 224, 0.22));
+}
+
+.intro-name {
+  font-size: 1.65rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.intro-line {
+  width: 0;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--blue), transparent);
+  animation: introLine 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.45s forwards;
+}
+
+@keyframes introLine {
+  to { width: 128px; }
+}
+
+.intro-tip {
+  margin-top: 6px;
+  font-size: 1.15rem;
+  color: #7c8799;
+  letter-spacing: 0.03em;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(4px);
+  animation: introTipIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) 1s forwards;
+}
+
+
+@keyframes introTipIn {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 幕布存在期间锁滚动 */
+html.intro-active { overflow: hidden; }
+
+/* 手机端：尺寸收一点 */
+@media (max-width: 900px) {
+  .intro-logo { width: 54px; height: 54px; border-radius: 14px; }
+  .intro-name { font-size: 1.35rem; }
+  .intro-tip { font-size: 0.92rem; }
+}
+
+/* 减少动态效果：直接跳过幕布 */
+@media (prefers-reduced-motion: reduce) {
+  .intro-veil { display: none !important; }
+  .intro-veil-inner,
+  .intro-line { animation: none !important; }
+}
