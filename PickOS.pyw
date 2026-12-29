@@ -1,3 +1,4 @@
+
 # -*- coding: utf-8 -*-
 #
 # PickOS 班级管理系统
@@ -148,6 +149,7 @@ def _make_default_config():
         "backup_count": 0,
         "recent_records_limit": 100,
         "auto_check_update": True,
+        "last_update_check_date": "",   # 记住自动查更的那天，一天一次就好，别老去麻烦人家服务器
         "enable_progress_animation": True,
         "enable_particle_effect": True,
         "enable_click_particle_effect": True,
@@ -181,11 +183,16 @@ def _make_default_config():
 #系统元信息
 
 SYSTEM_NAME      = "PickOS 班级管理系统"
-SYSTEM_VERSION   = "v6.5.0.105"          
+SYSTEM_VERSION   = "v6.5.1.125"          
 SYSTEM_AUTHOR    = "wuweijia-star"       
 SYSTEM_CONTACT   = "2892065430@qq.com"   
+SYSTEM_WEBSITE   = "https://wuweijia-star.github.io/PickOS"   # 我自己的官网，页面是一点点抠出来的，欢迎随便逛
 SYSTEM_LICENSE   = "GPLv3"               
-SYSTEM_YEAR      = "2026"                
+# 版权年份不写死了：起始年 2026，跨到新年份会自动变成
+# 不然每年都得记得回来改一遍，我这记性是真的靠不住
+_COPYRIGHT_START_YEAR = 2026
+SYSTEM_YEAR      = str(_COPYRIGHT_START_YEAR) if datetime.now().year <= _COPYRIGHT_START_YEAR \
+                   else f"{_COPYRIGHT_START_YEAR}-{datetime.now().year}"
 CURRENT_VERSION  = SYSTEM_VERSION
 COPYRIGHT_UI     = f"Copyright © {SYSTEM_YEAR} {SYSTEM_AUTHOR}  ·  {SYSTEM_LICENSE}"
 COPYRIGHT_C      = f"Copyright (C) {SYSTEM_YEAR} {SYSTEM_AUTHOR}  ·  {SYSTEM_LICENSE}"
@@ -347,7 +354,7 @@ DIALOG_STYLE = """
 """
 
 # 自动更新系统
-GITHUB_API_URL = "https://api.github.com/repos/wuweijia-star/PickOS/releases/latest"
+GITHUB_API_URL = "https://pickos-proxy.2892065430.workers.dev"
 
 class UpdateManager:
     import ssl
@@ -430,6 +437,19 @@ class UpdateManager:
                 raise Exception("GitHub API 次数受限，请稍后再试。")
             else:
                 raise Exception(f"网络错误: {err_msg}")
+
+    @staticmethod
+    def get_battery_info():
+        """复用首页的电量检测逻辑"""
+        try:
+            import psutil
+            batt = psutil.sensors_battery()
+            if batt is None:
+                return None, None, False
+            return batt.percent, bool(batt.power_plugged), True
+        except Exception as e:
+            print(f"[更新] 电量检测失败：{e}")
+            return None, None, False
 
     @staticmethod
     def _mirror_urls(original_url):
@@ -655,6 +675,144 @@ class UpdateManager:
             if QApplication.instance():
                 QTimer.singleShot(500, QApplication.instance().quit)
             return False
+
+    #备份/状态/回滚
+    BACKUP_DIRNAME = "PickOS_Backup"
+
+    @staticmethod
+    def _get_backup_root():
+        base = os.environ.get("LOCALAPPDATA") or os.environ.get("TEMP") or os.path.expanduser("~")
+        return os.path.join(base, "PickOS", "backup")
+
+    @staticmethod
+    def _get_app_dir():
+        return os.path.dirname(os.path.abspath(
+            sys.executable if getattr(sys, 'frozen', False) else __file__
+        ))
+
+    @staticmethod
+    def _get_state_file():
+        return os.path.join(UpdateManager._get_backup_root(), "update_state.json")
+
+    @staticmethod
+    def backup_current_version(progress_callback=None):
+        """把当前程序目录（排除 user/）备份到 backup/prev_version/"""
+        try:
+            app_dir = UpdateManager._get_app_dir()
+            backup_root = UpdateManager._get_backup_root()
+            prev_dir = os.path.join(backup_root, "prev_version")
+
+            os.makedirs(backup_root, exist_ok=True)
+            if os.path.exists(prev_dir):
+                shutil.rmtree(prev_dir, ignore_errors=True)
+            os.makedirs(prev_dir, exist_ok=True)
+
+      
+            all_files = []
+            for root, dirs, files in os.walk(app_dir):
+                dirs[:] = [d for d in dirs if d not in ("user", UpdateManager.BACKUP_DIRNAME)]
+                for f in files:
+                    all_files.append(os.path.join(root, f))
+
+            total = len(all_files)
+            if total == 0:
+                print("[更新] 备份失败：程序目录为空")
+                return None
+
+            done = 0
+            for src in all_files:
+                rel = os.path.relpath(src, app_dir)
+                dst = os.path.join(prev_dir, rel)
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                shutil.copy2(src, dst)
+                done += 1
+                if progress_callback and total > 0:
+                    progress_callback(int(done / total * 100))
+
+            print(f"[更新] 已备份当前版本到：{prev_dir}（{total} 个文件）")
+            return prev_dir
+        except Exception as e:
+            print(f"[更新] 备份失败：{e}")
+            return None
+
+    @staticmethod
+    def write_update_state(status, from_version=None, target_version=None, backup_dir=None):
+        try:
+            state_file = UpdateManager._get_state_file()
+            os.makedirs(os.path.dirname(state_file), exist_ok=True)
+            state = {
+                "status": status,
+                "from_version": from_version,
+                "target_version": target_version,
+                "backup_dir": backup_dir,
+                "timestamp": time.time(),
+            }
+            with open(state_file, "w", encoding="utf-8") as f:
+                json.dump(state, f, ensure_ascii=False, indent=2)
+            return True
+        except Exception as e:
+            print(f"[更新] 写状态失败：{e}")
+            return False
+
+    @staticmethod
+    def read_update_state():
+        state_file = UpdateManager._get_state_file()
+        if not os.path.exists(state_file):
+            return None
+        try:
+            with open(state_file, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            return None
+
+    @staticmethod
+    def clear_update_state():
+        try:
+            state_file = UpdateManager._get_state_file()
+            if os.path.exists(state_file):
+                os.remove(state_file)
+        except Exception:
+            pass
+
+    @staticmethod
+    def create_rollback_script():
+        """在程序目录生成回滚到上一版本.bat"""
+        try:
+            app_dir = UpdateManager._get_app_dir()
+            prev_dir = os.path.join(UpdateManager._get_backup_root(), "prev_version")
+            if not os.path.exists(prev_dir):
+                print("[更新] 备份目录不存在，跳过回滚脚本生成")
+                return None
+
+            bat_path = os.path.join(app_dir, "回滚到上一版本.bat")
+            content = f"""@echo off
+    chcp 65001 >nul
+    echo 正在回滚 PickOS 到上一版本...
+    taskkill /f /im PickOS.exe >nul 2>&1
+    timeout /t 2 /nobreak >nul
+    if not exist "{prev_dir}" (
+        echo 备份目录不存在，无法回滚。
+        pause
+        exit /b 1
+    )
+    xcopy "{prev_dir}\\*" "{app_dir}\\" /E /H /Y /Q
+    if errorlevel 1 (
+        echo 回滚过程中出现错误，请检查文件权限。
+        pause
+        exit /b 1
+    )
+    echo 回滚完成，正在启动 PickOS...
+    start "" "{app_dir}\\PickOS.exe"
+    exit
+    """
+            with open(bat_path, "w", encoding="gbk") as f:
+                f.write(content)
+            print(f"[更新] 已生成回滚脚本：{bat_path}")
+            return bat_path
+        except Exception as e:
+         
+            print(f"[更新] 生成回滚脚本失败：{e}")
+            return None
 
     @staticmethod
     def download_and_apply(url, progress_callback=None):
@@ -5134,6 +5292,65 @@ class MainWindow(FluentWindow):
         # 连接静默更新信号到主线程槽
         self._silent_update_signal.connect(self._on_silent_update_found)
 
+    def check_pending_update_state(self):
+        """启动时检查上次更新是否完成，未完成则提示回滚"""
+        state = UpdateManager.read_update_state()
+        if not state:
+            return
+
+        status = state.get("status")
+        from_ver = state.get("from_version")
+        target_ver = state.get("target_version")
+
+        if status == "installing":
+            if CURRENT_VERSION == target_ver:
+    
+                print(f"[更新] 升级成功：{from_ver} -> {target_ver}")
+                UpdateManager.write_update_state(
+                    "success", from_ver, target_ver, state.get("backup_dir")
+                )
+            elif CURRENT_VERSION == from_ver:
+               
+                print(f"[更新] 更新未完成，当前仍是旧版本 {from_ver}")
+                UpdateManager.write_update_state(
+                    "failed", from_ver, target_ver, state.get("backup_dir")
+                )
+                QTimer.singleShot(1000, lambda: self._show_update_failed_dialog(state))
+            else:
+               
+                UpdateManager.clear_update_state()
+        elif status in ("success", "failed", "rolled_back"):
+         
+            UpdateManager.clear_update_state()
+
+    def _show_update_failed_dialog(self, state):
+        try:
+            msg = QMessageBox(self)
+            msg.setWindowTitle("更新未完成")
+            msg.setIcon(QMessageBox.Icon.Warning)
+            msg.setText(
+                "检测到上次更新未完成。\n\n"
+                "当前运行的是旧版本，可能是安装过程被中断（断电/强制关机）。\n"
+                "如果程序运行异常，建议回滚到更新前的版本。"
+            )
+            msg.setInformativeText("选择“回滚”将用备份覆盖当前文件并重启。")
+            rollback_btn = msg.addButton("回滚到上一版本", QMessageBox.ButtonRole.AcceptRole)
+            keep_btn = msg.addButton("继续使用当前版本", QMessageBox.ButtonRole.RejectRole)
+            msg.setDefaultButton(keep_btn)
+            msg.setStyleSheet(DIALOG_STYLE)
+            msg.setWindowModality(Qt.WindowModality.ApplicationModal)
+            msg.exec()
+
+            if msg.clickedButton() == rollback_btn:
+                bat = os.path.join(UpdateManager._get_app_dir(), "回滚到上一版本.bat")
+                if os.path.exists(bat):
+                    subprocess.Popen(["cmd.exe", "/c", bat], creationflags=0x08000000)
+                    QApplication.instance().quit()
+                else:
+                    show_toast(self, "未找到回滚脚本，请手动从备份目录恢复", "error", duration=6000)
+        except Exception as e:
+            print(f"[更新] 回滚提示失败：{e}")
+
         #导航栏切换动画
     def switchTo(self, interface, *args, **kwargs):
         """重写 switchTo：切换后播放导航图标弹动，设置额外齿轮旋转"""
@@ -5317,11 +5534,11 @@ class MainWindow(FluentWindow):
         #  在线经验检查一次
         QTimer.singleShot(1000, self._check_online_experience)
 
-        # 启动后 5 秒静默检查更新
+        # 每天首次启动后 5 秒静默检查更新（同一天再开就不查了）
         QTimer.singleShot(5000, self._silent_check_update)
 
     def _silent_check_update(self):
-        """启动5秒后静默检查更新"""
+        """每天只在首次启动时静默查一次，其余时候安静干活，手动查不受限制"""
        
         try:
             if not load_config().get("auto_check_update", True):
@@ -5329,6 +5546,19 @@ class MainWindow(FluentWindow):
                 return
         except Exception:
             pass
+
+        # 自动检查一天就打扰服务器一次，当天查过了直接歇着
+        # 用户自己手点"检查更新"想查几次都行，不受这条限制
+        try:
+            _cfg = load_config()
+            _today = datetime.now().strftime("%Y-%m-%d")
+            if _cfg.get("last_update_check_date", "") == _today:
+                print("[静默更新] 今天已经自动查过啦，不再重复检查")
+                return
+            _cfg["last_update_check_date"] = _today
+            save_config(_cfg)
+        except Exception as e:
+            print(f"[静默更新] 日期标记没写进去，本次照常检查：{e}")
 
         is_frozen = getattr(sys, "frozen", False)
 
@@ -11424,6 +11654,30 @@ class _NeuUpdateWindow(QWidget):
 
     # 子线程
     def start_update(self):
+        percent, plugged, has_batt = UpdateManager.get_battery_info()
+        if has_batt and not plugged and percent is not None and percent < 30:
+            msg = QMessageBox(self)
+            msg.setWindowTitle("电量不足")
+            msg.setIcon(QMessageBox.Icon.Warning)
+            msg.setText(
+                f"当前电量仅 {percent}%，且未连接电源。\n\n"
+                f"更新过程中若电量耗尽，可能导致更新中断或系统异常。\n"
+                f"建议接通电源后再更新。"
+            )
+            msg.setInformativeText("是否仍要继续更新？")
+            msg.setStandardButtons(
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
+            )
+            msg.setDefaultButton(QMessageBox.StandardButton.No)
+            msg.setStyleSheet(DIALOG_STYLE)
+            msg.setWindowModality(Qt.WindowModality.ApplicationModal)
+            msg.raise_()
+            msg.activateWindow()
+            if msg.exec() != QMessageBox.StandardButton.Yes:
+                print("[更新] 用户因电量不足取消更新")
+                return
+
+        
         self.btn_container.setVisible(False)
         self.content_stack.setCurrentWidget(self.progress_view)
         self.title_label.setText("正在更新 PickOS")
@@ -11441,14 +11695,40 @@ class _NeuUpdateWindow(QWidget):
         else:
             self.installer_path = UpdateManager.download_installer(self.download_url, cb)
 
-        if self.installer_path:
-            self.progress_sig.emit(100)
-            self.status_sig.emit("下载完成，即将启动安装程序...")
-            self.title_sig.emit("更新准备就绪")
-            self.ready_sig.emit()
-        else:
+        if not self.installer_path:
             self.status_sig.emit("下载失败，请检查网络连接或稍后重试。")
             self.failed_sig.emit()
+            return
+
+        self.status_sig.emit("下载完成，正在备份当前版本...")
+        self.progress_sig.emit(0)   
+
+        backup_dir = UpdateManager.backup_current_version(
+            lambda p: self.progress_sig.emit(p)
+        )
+        if not backup_dir:
+            self.status_sig.emit("备份失败，为安全起见已取消更新。")
+            self.failed_sig.emit()
+            return
+
+        #
+        if not UpdateManager.write_update_state(
+            "installing",
+            from_version=CURRENT_VERSION,
+            target_version=self.version,
+            backup_dir=backup_dir,
+        ):
+            self.status_sig.emit("状态写入失败，已取消更新。")
+            self.failed_sig.emit()
+            return
+
+        #生成回滚脚本
+        UpdateManager.create_rollback_script()
+
+        self.progress_sig.emit(100)
+        self.status_sig.emit("备份完成，即将启动安装程序...")
+        self.title_sig.emit("更新准备就绪")
+        self.ready_sig.emit()
 
     def _apply_update(self):
         if self.installer_path:
@@ -13939,7 +14219,7 @@ class SettingsInterface(QWidget):
         self.auto_update_switch.setChecked(load_config().get("auto_check_update", True))
         self.auto_update_switch.checkedChanged.connect(self.toggle_auto_update)
         auto_row.addWidget(self.auto_update_switch)
-        auto_row.addWidget(QLabel("（启动后自动检查新版本）"))
+        auto_row.addWidget(QLabel("（每天首次启动时自动检查，也可随时手动检查）"))
         auto_row.addStretch()
         help_layout.addLayout(auto_row)
 
@@ -13999,6 +14279,7 @@ class SettingsInterface(QWidget):
         dialog.exec()
 
     def check_for_updates(self):
+        """手动版的检查：想查几次查几次，跟每天一次的自动检查互不干涉"""
         show_toast(self, "正在检查更新，请稍候...", "info")
 
         def check_thread():
@@ -14154,7 +14435,7 @@ class SettingsInterface(QWidget):
         save_config(cfg)
         show_toast(
             self,
-            "已开启自动检查更新" if checked else "已关闭自动检查更新，可在需要时手动检查",
+            "已开启自动检查，每天首次启动时查一次" if checked else "已关闭自动检查更新，可在需要时手动检查",
             "success",
         )
 
@@ -14418,6 +14699,7 @@ USER_GUIDE_TEXT = f"""===============================
 版本：{SYSTEM_VERSION}
 适用平台：Windows / macOS / Linux（正在努力适配HarmonyOS，敬请期待...）
 联系创作者：{SYSTEM_CONTACT}
+官方网站：{SYSTEM_WEBSITE}
 
 【目录】
 1. 系统概览与设置入口
@@ -16902,6 +17184,17 @@ class AboutInterface(QWidget):
         gh_lbl.setStyleSheet(f"font-size: 16px; color: {_c['fg']};")
         layout.addWidget(gh_lbl)
 
+        # 官网也一并贴上，点开就是我捣鼓好久的那个页面
+        site_lbl = QLabel(
+            f'🌐 官网：<a href="{SYSTEM_WEBSITE}" '
+            f'style="color:#64B5F6; text-decoration:none;">'
+            f'wuweijia-star.github.io/PickOS</a>'
+        )
+        site_lbl.setTextFormat(Qt.TextFormat.RichText)
+        site_lbl.setOpenExternalLinks(True)
+        site_lbl.setStyleSheet(f"font-size: 16px; color: {_c['fg']};")
+        layout.addWidget(site_lbl)
+
         made_lbl = QLabel("中国制造 · MADE IN CHINA")
         made_lbl.setStyleSheet(f"font-size: 15px; color: {_c['fg_dim']};")
         layout.addWidget(made_lbl)
@@ -16993,6 +17286,7 @@ class AboutInterface(QWidget):
             show_toast(self, f"打开法律文档失败：{e}", "error", duration=4000)
 
     def _on_check_update(self):
+        """关于页里的手动检查，同样随时能点，不用等到明天"""
         print("[关于] 点击检查更新")
         show_toast(self, "正在检查更新，请稍候...", "info", duration=2000)
 
@@ -18255,6 +18549,8 @@ if __name__ == "__main__":
             fade_in_main_window(main_window)
 
             QTimer.singleShot(450, _safe_post_boot)
+
+            QTimer.singleShot(800, main_window.check_pending_update_state)
 
             
             def _mark_ready():
