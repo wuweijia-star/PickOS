@@ -1,6 +1,6 @@
 (() => {
 
-  /* 0. 开场幕布 */
+  /* -1. 开场幕布 */
   (function setupIntro() {
     const veil = document.getElementById('introVeil');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -31,6 +31,16 @@
       setTimeout(finish, 700);
     }, 1050 + 1200);
   })();
+
+  /* 0 版权年份自动更新 */
+  (function updateCopyYear() {
+    const el = document.getElementById('copyYear');
+    if (!el) return;
+    const startYear = 2026;
+    const now = new Date().getFullYear();
+    el.textContent = now > startYear ? `${startYear}-${now}` : `${startYear}`;
+  })();
+
 
   /* 1. 光标 */
   const dot = document.getElementById('cursorDot');
