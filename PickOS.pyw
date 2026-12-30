@@ -1,4 +1,6 @@
 
+
+
 # -*- coding: utf-8 -*-
 #
 # PickOS 班级管理系统
@@ -681,8 +683,23 @@ class UpdateManager:
 
     @staticmethod
     def _get_backup_root():
-        base = os.environ.get("LOCALAPPDATA") or os.environ.get("TEMP") or os.path.expanduser("~")
-        return os.path.join(base, "PickOS", "backup")
+        # 回滚备份挪到程序自己脚边（原位置的 PickOS_Backup 文件夹），
+        # 更新失败直接就地还原，不用再翻用户目录里那个藏得贼深的老路径
+        app_dir = os.path.dirname(os.path.abspath(
+            sys.executable if getattr(sys, 'frozen', False) else __file__
+        ))
+        local_backup = os.path.join(app_dir, UpdateManager.BACKUP_DIRNAME)
+        try:
+            os.makedirs(local_backup, exist_ok=True)
+            probe = os.path.join(local_backup, ".write_test")
+            with open(probe, "w", encoding="utf-8") as _pf:
+                _pf.write("ok")
+            os.remove(probe)
+            return local_backup
+        except Exception:
+            # 装在 Program Files 之类只读位置写不动，才退回原来的用户目录兜底
+            base = os.environ.get("LOCALAPPDATA") or os.environ.get("TEMP") or os.path.expanduser("~")
+            return os.path.join(base, "PickOS", "backup")
 
     @staticmethod
     def _get_app_dir():
@@ -785,6 +802,7 @@ class UpdateManager:
                 return None
 
             bat_path = os.path.join(app_dir, "回滚到上一版本.bat")
+            bak_name = UpdateManager.BACKUP_DIRNAME   # 回滚时就地覆盖，得把备份文件夹本身排除掉，别自己拷自己
             content = f"""@echo off
     chcp 65001 >nul
     echo 正在回滚 PickOS 到上一版本...
@@ -795,8 +813,9 @@ class UpdateManager:
         pause
         exit /b 1
     )
-    xcopy "{prev_dir}\\*" "{app_dir}\\" /E /H /Y /Q
-    if errorlevel 1 (
+    robocopy "{prev_dir}" "{app_dir}" /E /COPY:DAT /DCOPY:DAT /R:1 /W:1 /XD "{app_dir}\\{bak_name}" /NFL /NDL /NJH /NJS
+    rem robocopy 返回码 0~7 都算成功，8 及以上才是真出了错，别照搬老脚本拿 1 当失败
+    if errorlevel 8 (
         echo 回滚过程中出现错误，请检查文件权限。
         pause
         exit /b 1
@@ -911,7 +930,7 @@ if not errorlevel 1 (
 
 cd /d "{current_dir}"
 for /d %%i in ("*") do (
-    if /i not "%%~ni"=="user" rd /s /q "%%i"
+    if /i not "%%~ni"=="user" if /i not "%%~ni"=="PickOS_Backup" rd /s /q "%%i"
 )
 for %%i in ("*") do (
     if /i not "%%~nxi"=="PickOS.exe" del /q "%%i"
@@ -4227,6 +4246,12 @@ class ExamBonusDialog(QDialog):
         """)
 
         self.rules = load_config().get("exam_bonus_rules", [])
+        # 以前这两类叫“进步排名/退步排名”，现在改口叫排行榜了，老规则读进来顺手换个名，
+        # 免得谁存好的设置一夜之间变成不认识的类型
+        _rename_old = {"进步排名": "进步排行榜", "退步排名": "退步排行榜"}
+        for _r in self.rules:
+            if _r.get("type") in _rename_old:
+                _r["type"] = _rename_old[_r["type"]]
         # 按用户配置生成科目列
         self.subject_columns = []
         for subj in get_custom_subjects():
@@ -4247,7 +4272,7 @@ class ExamBonusDialog(QDialog):
         layout.setContentsMargins(25, 25, 25, 25)
         layout.setSpacing(15)
 
-        info = QLabel("定义加分规则：根据本次考试的成绩排名、校排名、班排名、进步/退步名次或单科王对学生加分")
+        info = QLabel("定义加减分规则：按名次范围或按间隔（从第几名起、每多少名一档）给学生加分，分数填负数就是扣分")
         info.setWordWrap(True)
         info.setStyleSheet(f"color: {_c['fg_dim']}; font-size: 14px;")
         layout.addWidget(info)
@@ -4292,31 +4317,85 @@ class ExamBonusDialog(QDialog):
         if 0 <= self.selected_rule_index < len(self.rules):
             self.list_widget.setCurrentRow(self.selected_rule_index)
 
+    @staticmethod
+    def rule_mode(rule):
+        # 之前存的规则里没有 mode 这个字段，一律当作按范围，老配置不能因此失效
+        return rule.get("mode", "range")
+
+    @staticmethod
+    def interval_points(rule, value):
+        """间隔模式：先数这名落在第几档，起始分加逐档累进（分数填负就是扣分）"""
+        step = int(rule.get("interval_size", 10) or 0)
+        if step <= 0:
+            return 0
+        try:
+            v = float(value)
+        except (TypeError, ValueError):
+            return 0
+        if v <= 0:
+            return 0
+        # 起点默认第1名；进步退步那几类里这个数就是门槛，幅度没跨过就不计档
+        start = int(rule.get("interval_start", 1) or 1)
+        if start < 1:
+            start = 1
+        if v < start:
+            return 0
+        step_score = int(rule["score"])
+        tiers = int((v - start) // step) + 1
+        if rule.get("interval_base") is not None:
+            # 单独指定了起始分：第一档就发这个数，往后每档再累加每档分数
+            pts = int(rule["interval_base"]) + (tiers - 1) * step_score
+        else:
+            # 没勾起始分，就还是老算法：档数直接乘以每档分数
+            pts = tiers * step_score
+        cap = int(rule.get("interval_cap", 0) or 0)
+        # 封顶只压绝对值，别把扣分压成正数
+        if cap > 0 and abs(pts) > cap:
+            pts = cap if pts > 0 else -cap
+        return pts
+
     def rule_description(self, rule):
         type_map = {
             "赋分总分": "总分",
             "赋分校名": "校名",
             "赋分班名": "班名",
-            "进步排名": "进步名次",
-            "退步排名": "退步名次",
+            "进步排行榜": "进步排行",
+            "退步排行榜": "退步排行",
+            "按进步名次": "进步名次",
+            "按退步名次": "退步名次",
             "单科王": "单科王"
         }
         type_str = type_map.get(rule["type"], rule["type"])
+        score = rule["score"]
+        # 负数就老老实实写成 -5分，看着比 +(-5) 顺眼多了
+        score_str = f"+{score}" if score > 0 else f"{score}"
+        subject = rule.get("subject", "所有科目")
+        if subject == "all":
+            subject = "所有科目"
+        if self.rule_mode(rule) == "interval":
+            step = rule.get("interval_size", 10)
+            start = int(rule.get("interval_start", 1) or 1)
+            # 起点不是第1名的话写清楚，不然隔年翻回来看不出分是从哪一档开始算的
+            head = f"从第{start}名起" if start > 1 else ""
+            base = rule.get("interval_base")
+            if base is not None:
+                b = int(base)
+                base_str = f"+{b}" if b > 0 else f"{b}"
+                tail = f"{head}每{step}名（分）一档，起始{base_str}分、往后每档{score_str}分"
+            else:
+                tail = f"{head}每{step}名（分）一档，每档{score_str}分"
+            desc = f"{type_str} {tail}"
+            cap = rule.get("interval_cap", 0)
+            if cap:
+                desc += f"（封顶{cap}分）"
+            if rule["type"] == "单科王":
+                desc = f"单科王({subject}) {desc}"
+            return desc
+        start = rule["range_start"]
+        end = rule["range_end"]
         if rule["type"] == "单科王":
-            subject = rule.get("subject", "所有科目")
-            if subject == "all":
-                subject = "所有科目"
-            start = rule["range_start"]
-            end = rule["range_end"]
-            score = rule["score"]
-            sign = "+" if score >= 0 else ""
-            return f"单科王({subject}) {start}~{end} 名 → {sign}{score}分"
-        else:
-            start = rule["range_start"]
-            end = rule["range_end"]
-            score = rule["score"]
-            sign = "+" if score >= 0 else ""
-            return f"{type_str} {start}~{end} 名（分） → {sign}{score}分"
+            return f"单科王({subject}) {start}~{end} 名 → {score_str}分"
+        return f"{type_str} {start}~{end} 名（分） → {score_str}分"
 
     def on_item_clicked(self, item):
         idx = item.data(Qt.ItemDataRole.UserRole)
@@ -4354,7 +4433,7 @@ class ExamBonusDialog(QDialog):
         _c = get_theme_colors()
         dialog = QDialog(self)
         dialog.setWindowTitle("编辑规则" if idx >= 0 else "新增规则")
-        dialog.resize(450, 350)
+        dialog.resize(480, 430)
         dialog.setStyleSheet(DIALOG_STYLE + f"""
             QSpinBox {{
                 background: {_c['bg_alt']};
@@ -4417,7 +4496,7 @@ class ExamBonusDialog(QDialog):
 
         # 类型
         type_combo = QComboBox()
-        type_combo.addItems(["赋分总分", "赋分校名", "赋分班名", "进步排名", "退步排名", "单科王"])
+        type_combo.addItems(["赋分总分", "赋分校名", "赋分班名", "进步排行榜", "退步排行榜", "按进步名次", "按退步名次", "单科王"])
         type_combo.setCurrentText("赋分校名")
         layout.addRow("类型：", type_combo)
 
@@ -4432,31 +4511,91 @@ class ExamBonusDialog(QDialog):
         subject_container.setVisible(False)  # 初始隐藏
         layout.addRow("科目：", subject_container)
 
+        # 方式：按范围是以前的老机制，按间隔是每隔多少名累进一档
+        mode_combo = QComboBox()
+        mode_combo.addItems(["按范围", "按间隔"])
+        layout.addRow("方式：", mode_combo)
+
         # 范围
+        range_container = QWidget()
+        range_layout = QHBoxLayout(range_container)
+        range_layout.setContentsMargins(0, 0, 0, 0)
         range_start = QSpinBox()
         range_start.setRange(-9999, 9999)
         range_start.setValue(1)
         range_end = QSpinBox()
         range_end.setRange(-9999, 9999)
         range_end.setValue(10)
-
-        range_layout = QHBoxLayout()
         range_layout.addWidget(QLabel("从"))
         range_layout.addWidget(range_start)
         range_layout.addWidget(QLabel("到"))
         range_layout.addWidget(range_end)
-        layout.addRow("范围（名次/分数）：", range_layout)
+        layout.addRow("范围（名次/分数）：", range_container)
 
-        # 分数
+        # 间隔：从第几名开始、每隔多少名一档、起始分要不要单独定、最多加减到多少分
+        interval_container = QWidget()
+        interval_box = QVBoxLayout(interval_container)
+        interval_box.setContentsMargins(0, 0, 0, 0)
+        interval_box.setSpacing(8)
+        interval_row1 = QHBoxLayout()
+        interval_row1.setContentsMargins(0, 0, 0, 0)
+        interval_start = QSpinBox()
+        interval_start.setRange(1, 9999)
+        interval_start.setValue(1)
+        interval_size = QSpinBox()
+        interval_size.setRange(1, 9999)
+        interval_size.setValue(10)
+        interval_row1.addWidget(QLabel("从第"))
+        interval_row1.addWidget(interval_start)
+        interval_row1.addWidget(QLabel("名起，每隔"))
+        interval_row1.addWidget(interval_size)
+        interval_row1.addWidget(QLabel("名（分）一档"))
+        interval_row1.addStretch()
+        interval_row2 = QHBoxLayout()
+        interval_row2.setContentsMargins(0, 0, 0, 0)
+        interval_base_check = QCheckBox("单独定起始分")
+        interval_base = QSpinBox()
+        interval_base.setRange(-999, 999)
+        interval_base.setValue(0)
+        # 不勾选就不参与计算，跟以前的行为保持一致
+        interval_base.setEnabled(False)
+        interval_cap = QSpinBox()
+        interval_cap.setRange(0, 9999)
+        interval_cap.setValue(0)
+        interval_row2.addWidget(interval_base_check)
+        interval_row2.addWidget(QLabel("起始"))
+        interval_row2.addWidget(interval_base)
+        interval_row2.addWidget(QLabel("分，最多"))
+        interval_row2.addWidget(interval_cap)
+        interval_row2.addWidget(QLabel("分（0=不限）"))
+        interval_row2.addStretch()
+        interval_box.addLayout(interval_row1)
+        interval_box.addLayout(interval_row2)
+        interval_container.setVisible(False)
+        layout.addRow("间隔设置：", interval_container)
+
+        # 分数（可以填负数，填负数就是扣分）
         score_spin = QSpinBox()
         score_spin.setRange(-999, 999)
         score_spin.setValue(5)
-        layout.addRow("加减分数：", score_spin)
+        score_label = QLabel("加减分数：")
+        layout.addRow(score_label, score_spin)
 
         # 填充数据
         if idx >= 0:
             rule = self.rules[idx]
             type_combo.setCurrentText(rule["type"])
+            if self.rule_mode(rule) == "interval":
+                mode_combo.setCurrentText("按间隔")
+                interval_size.setValue(max(1, int(rule.get("interval_size", 10) or 10)))
+                interval_start.setValue(max(1, int(rule.get("interval_start", 1) or 1)))
+                interval_cap.setValue(max(0, int(rule.get("interval_cap", 0) or 0)))
+                # 老规则里压根没有 interval_base 这个键，读不到就不勾，别把人家存好的设置弄丢
+                if rule.get("interval_base") is not None:
+                    interval_base_check.setChecked(True)
+                    interval_base.setValue(int(rule["interval_base"]))
+            else:
+                mode_combo.setCurrentText("按范围")
             if rule["type"] == "单科王":
                 subj = rule.get("subject", "所有科目")
                 if subj == "all":
@@ -4474,7 +4613,14 @@ class ExamBonusDialog(QDialog):
                 range_end.setEnabled(True)
             score_spin.setValue(rule["score"])
 
-        # 类型切换逻辑
+        # 类型 / 方式切换逻辑
+        def apply_mode(text=None):
+            is_interval = mode_combo.currentText() == "按间隔"
+            range_container.setVisible(not is_interval)
+            interval_container.setVisible(is_interval)
+            # 同一个分数框，按范围时是整段加的分，按间隔时是一档一档累加的分
+            score_label.setText("每档分数（可为负）：" if is_interval else "加减分数（可为负）：")
+
         def on_type_changed(text):
             if text == "单科王":
                 subject_container.setVisible(True)
@@ -4486,8 +4632,14 @@ class ExamBonusDialog(QDialog):
                 subject_container.setVisible(False)
                 range_start.setEnabled(True)
                 range_end.setEnabled(True)
-                # 恢复默认值
+        def on_base_check_changed(checked):
+            # 起始分默认跟着每档分数走，想另起一个数才勾上这个框
+            interval_base.setEnabled(checked)
+
         type_combo.currentTextChanged.connect(on_type_changed)
+        mode_combo.currentTextChanged.connect(apply_mode)
+        interval_base_check.toggled.connect(on_base_check_changed)
+        apply_mode()
 
         btn_box = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         btn_box.accepted.connect(dialog.accept)
@@ -4496,19 +4648,29 @@ class ExamBonusDialog(QDialog):
 
         if dialog.exec() == QDialog.DialogCode.Accepted:
             rule_type = type_combo.currentText()
+            is_interval = mode_combo.currentText() == "按间隔"
             new_rule = {
                 "type": rule_type,
+                "mode": "interval" if is_interval else "range",
                 "range_start": range_start.value(),
                 "range_end": range_end.value(),
+                "interval_size": interval_size.value(),
+                "interval_start": interval_start.value(),
+                "interval_cap": interval_cap.value(),
                 "score": score_spin.value()
             }
+            if is_interval and interval_base_check.isChecked():
+                # 只在勾了的时候落这个键，没勾就留空，让档数直接乘每档分数
+                new_rule["interval_base"] = interval_base.value()
             if rule_type == "单科王":
                 subj = subject_combo.currentText()
                 new_rule["subject"] = "all" if subj == "所有科目" else subj
                 # 固定范围1~1
                 new_rule["range_start"] = 1
                 new_rule["range_end"] = 1
-            else:
+                # 单科王本来就只占第一档，起点写大了这名就白瞎了，这里直接按住
+                new_rule["interval_start"] = 1
+            elif not is_interval:
                 if new_rule["range_start"] > new_rule["range_end"]:
                     new_rule["range_start"], new_rule["range_end"] = new_rule["range_end"], new_rule["range_start"]
 
@@ -4555,7 +4717,7 @@ class ExamBonusDialog(QDialog):
                 if col not in merged.columns:
                     merged[col] = None
         # 检查进步/退步规则是否需要上次数据
-        has_progress_rule = any(r["type"] in ["进步排名", "退步排名"] for r in self.rules)
+        has_progress_rule = any(r["type"] in ["进步排行榜", "退步排行榜", "按进步名次", "按退步名次"] for r in self.rules)
         if has_progress_rule and previous is None:
             if QMessageBox.question(self, "提示", "缺少上次考试数据，进步/退步规则将无效。是否继续？",
                                     QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No) == QMessageBox.StandardButton.No:
@@ -4609,13 +4771,17 @@ class ExamBonusDialog(QDialog):
             diff_col = "_diff_school"
         else:
             diff_col = "_diff_class"
-        has_progress_rule = any(r["type"] in ["进步排名", "退步排名"] for r in self.rules)
+        has_progress_rule = any(r["type"] in ["进步排行榜", "退步排行榜", "按进步名次", "按退步名次"] for r in self.rules)
         prog_top_students = set()   # 存放进步前名的学号
         reg_top_students = set()    # 存放退步前名的学号
         if has_progress_rule and previous is not None:
             for rule in self.rules:
                 rule_type = rule["type"]
-                if rule_type not in ["进步排名", "退步排名"]:
+                # “按名次”那两类是拿幅度直接比区间，不跟前几名较劲，这里只管排行榜两类
+                if rule_type not in ["进步排行榜", "退步排行榜"]:
+                    continue
+                # 间隔模式不看前几名，改成按进步幅度逐档算（起点那格当门槛），这里直接跳过
+                if self.rule_mode(rule) != "range":
                     continue
                 n = rule["range_end"]
                 if n <= 0:
@@ -4628,7 +4794,7 @@ class ExamBonusDialog(QDialog):
                     diff_val = row.get(diff_col, None)
                     if pd.isna(diff_val):
                         continue
-                    if rule_type == "进步排名":
+                    if rule_type == "进步排行榜":
                         if diff_val > 0:
                             diff_list.append((stu_id, diff_val))
                     else:
@@ -4642,7 +4808,7 @@ class ExamBonusDialog(QDialog):
                     top_ids = [sid for sid, val in diff_list if val >= threshold]
                 else:
                     top_ids = [sid for sid, _ in diff_list]
-                if rule_type == "进步排名":
+                if rule_type == "进步排行榜":
                     prog_top_students.update(top_ids)
                 else:
                     reg_top_students.update(top_ids)
@@ -4695,6 +4861,7 @@ class ExamBonusDialog(QDialog):
                 r_start = rule["range_start"]
                 r_end = rule["range_end"]
                 score = rule["score"]
+                by_interval = self.rule_mode(rule) == "interval"
 
                 value = None
                 if rule_type == "赋分总分":
@@ -4703,16 +4870,42 @@ class ExamBonusDialog(QDialog):
                     value = get_numeric_value(row, cand_school)
                 elif rule_type == "赋分班名":
                     value = get_numeric_value(row, cand_class)
-                elif rule_type == "进步排名":
-                    if stu_id in prog_top_students:
-                        total += score
-                        rule_descs.append(self.rule_description(rule))
-                    continue
-                elif rule_type == "退步排名":
-                    if stu_id in reg_top_students:
-                        total += score
-                        rule_descs.append(self.rule_description(rule))
-                    continue
+                elif rule_type == "进步排行榜":
+                    if by_interval:
+                        # 每进步多少名加一档，进步35名、间隔10名就是3档
+                        diff_val = row.get(diff_col, None)
+                        if diff_val is None or pd.isna(diff_val) or diff_val <= 0:
+                            continue
+                        value = float(diff_val)
+                    else:
+                        if stu_id in prog_top_students:
+                            total += score
+                            rule_descs.append(self.rule_description(rule))
+                        continue
+                elif rule_type == "退步排行榜":
+                    if by_interval:
+                        diff_val = row.get(diff_col, None)
+                        if diff_val is None or pd.isna(diff_val) or diff_val >= 0:
+                            continue
+                        value = float(-diff_val)
+                    else:
+                        if stu_id in reg_top_students:
+                            total += score
+                            rule_descs.append(self.rule_description(rule))
+                        continue
+                elif rule_type in ("按进步名次", "按退步名次"):
+                    # 跟排行榜的区别就在这儿：不问谁进步得最猛，只看这名自己动了多少名
+                    # 取的还是差值列，所以设置里进退步依据换成总分、校名还是班名，它跟着一起变
+                    diff_val = row.get(diff_col, None)
+                    if rule_type == "按进步名次":
+                        if diff_val is None or pd.isna(diff_val) or diff_val <= 0:
+                            continue
+                        value = float(diff_val)
+                    else:
+                        # 退步本身是负增长，翻成正数当幅度，填范围时就不用让人写负数了
+                        if diff_val is None or pd.isna(diff_val) or diff_val >= 0:
+                            continue
+                        value = float(-diff_val)
                 elif rule_type == "单科王":
                     subject = rule.get("subject", "")
                     if subject == "all":
@@ -4731,7 +4924,12 @@ class ExamBonusDialog(QDialog):
                             continue
                 if value is None:
                     continue
-                if r_start <= value <= r_end:
+                if by_interval:
+                    gained = self.interval_points(rule, value)
+                    if gained:
+                        total += gained
+                        rule_descs.append(self.rule_description(rule))
+                elif r_start <= value <= r_end:
                     total += score
                     rule_descs.append(self.rule_description(rule))
 
@@ -4739,7 +4937,7 @@ class ExamBonusDialog(QDialog):
                 bonus_list.append((stu_id, name, total, rule_descs))
 
         if not bonus_list:
-            QMessageBox.information(self, "提示", "没有学生符合任何规则，无需加分")
+            QMessageBox.information(self, "提示", "没有学生符合任何规则，无需加减分")
             return
         self.show_confirm_dialog(bonus_list)
 
@@ -4801,14 +4999,16 @@ class ExamBonusDialog(QDialog):
         layout.setContentsMargins(20, 20, 20, 20)
         layout.setSpacing(15)
 
-        label = QLabel(f"共 {len(bonus_list)} 名学生将获得加分，请确认：")
+        add_cnt = sum(1 for x in bonus_list if x[2] > 0)
+        cut_cnt = len(bonus_list) - add_cnt
+        label = QLabel(f"共 {len(bonus_list)} 名学生涉及加减分（加分 {add_cnt} 人，扣分 {cut_cnt} 人），请确认：")
         label.setStyleSheet(f"color: {_c['fg']}; font-size: 15px;")
         layout.addWidget(label)
 
         table = QTableWidget()
         install_scrolling_header(table)
         table.setColumnCount(4)
-        table.setHorizontalHeaderLabels(["学号", "姓名", "加分", "规则"])
+        table.setHorizontalHeaderLabels(["学号", "姓名", "加减分", "规则"])
         table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         table.setAlternatingRowColors(True)
@@ -4835,17 +5035,31 @@ class ExamBonusDialog(QDialog):
             self.commit_bonus(bonus_list)
 
     def commit_bonus(self, bonus_list):
-        """实际写入积分"""
+        """实际写入积分（分数带符号，负数表示扣分）"""
         date_str = datetime.now().strftime("%Y-%m-%d")
         success = 0
+        add_cnt = 0
+        cut_cnt = 0
         for sid, name, score, descs in bonus_list:
-            note = "考试加分：" + "；".join(descs)
-            ok, _ = save_score_record(sid, name, date_str, "+", "考试加分", score, note, assign_score=None)
+            # 变动类型得跟分数符号对上，不然手工翻记录的人要被绕晕
+            op = "-" if score < 0 else "+"
+            note = ("考试扣分：" if score < 0 else "考试加分：") + "；".join(descs)
+            ok, _ = save_score_record(sid, name, date_str, op, "考试加分", score, note, assign_score=None)
             if ok:
                 success += 1
-        show_toast(self.parent.app, f"成功为 {success} 名学生添加考试加分", "success")
-        if self.parent and hasattr(self.parent, 'app'):
-            self.parent.app.refresh_activity()
+                if score < 0:
+                    cut_cnt += 1
+                else:
+                    add_cnt += 1
+        show_toast(self.parent.app, f"已为 {success} 名学生记入考试加减分（加分 {add_cnt} 人，扣分 {cut_cnt} 人）", "success")
+        # 刷新排行榜就照班干加分那处的老写法来，别再拍脑袋编方法名（上回编了个不存在的，直接崩给用户看了）
+        # 分是实打实写进去了的，刷新只是让界面好看点，万一这边出岔子也不能连累提交，所以套个 try 兜住
+        try:
+            mw = getattr(self.parent, 'app', None)
+            if mw is not None and hasattr(mw, 'refresh_ranking'):
+                mw.refresh_ranking()
+        except Exception as _e:
+            print(f"排行榜刷新没跟上，不影响已提交的分数：{_e}")
         self.accept()
 
 
@@ -5333,7 +5547,7 @@ class MainWindow(FluentWindow):
                 "当前运行的是旧版本，可能是安装过程被中断（断电/强制关机）。\n"
                 "如果程序运行异常，建议回滚到更新前的版本。"
             )
-            msg.setInformativeText("选择“回滚”将用备份覆盖当前文件并重启。")
+            msg.setInformativeText("选择“回滚”将用原位置旁边的备份直接覆盖当前文件并重启。")
             rollback_btn = msg.addButton("回滚到上一版本", QMessageBox.ButtonRole.AcceptRole)
             keep_btn = msg.addButton("继续使用当前版本", QMessageBox.ButtonRole.RejectRole)
             msg.setDefaultButton(keep_btn)
@@ -14877,8 +15091,21 @@ PickOS 是一个班级积分与成绩管理系统，主要模块如下：
 
 5.5 考试加分
   · 点击【🎯 考试加分】打开规则管理。
-  · 规则类型：赋分总分、赋分校名、赋分班名、进步排名、退步排名、单科王。
-  · 点击【📤 提交加分】后，预览加分名单，确认后写入积分系统。
+  · 规则类型：赋分总分、赋分校名、赋分班名、进步排行榜、退步排行榜、
+    按进步名次、按退步名次、单科王。
+  · 进步排行榜 / 退步排行榜：比的是谁进步（退步）得更靠前，按范围时只发给
+    幅度最大的前 N 名，并列一起算；按间隔时按幅度逐档累加。
+  · 按进步名次 / 按退步名次：不跟人比排名，只看这名自己进退了多少名，
+    进步 5 名就按 5 去套范围或间隔，人人都按自己的幅度算。
+    这两类的名次取自设置里的【进退步依据】，依据换成校名或班名，它们跟着一起变。
+  · 方式二选一：按范围（名次/分数落在区间内固定加减）；
+    按间隔（指定从第几名起，每隔多少名算一档，逐档累加，可设封顶分）。
+  · 按间隔时可勾选【单独定起始分】：第一档发起始分，往后每档再加每档分数；
+    不勾选就是档数乘每档分数。进步/退步类规则里，起始名次当作幅度门槛，
+    进步（退步）没跨过这个名数就不计档；按进步名次、按退步名次两类里，
+    范围填的是进退的“名数”本身（如进步 1~10 名一档），不是班级里的排名。
+  · 分数填负数即为扣分，提交时自动按扣分类型写入积分记录。
+  · 点击【📤 提交加分】后，预览加减分名单，确认后写入积分系统。
 
 ─────────────────────────────────
 六、名单管理
