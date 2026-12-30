@@ -103,7 +103,7 @@
 前往 [Releases](https://github.com/wuweijia-star/PickOS/releases) 页面，下载最新安装包：
 
 ```text
-PickOS_Setup_vX.Y.Z_win64.exe
+PickOS_Setup_win64.zip
 ```
 
 > 实际文件名以 Releases 页面显示为准。
@@ -358,7 +358,7 @@ PickOS/
 Go to the [Releases](https://github.com/wuweijia-star/PickOS/releases) page and download the latest installer:
 
 ```text
-PickOS_Setup_vX.Y.Z_win64.exe
+PickOS_Setup_win64.zip
 ```
 
 > The actual filename may differ; refer to the Releases page.
