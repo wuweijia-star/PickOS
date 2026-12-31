@@ -128,7 +128,7 @@ PickOS_Setup_win64.zip
 git clone https://github.com/wuweijia-star/PickOS.git
 cd PickOS
 pip install -r requirements.txt
-python main.pyw
+python main.py
 ```
 
 > 也可以直接双击 `build.bat` 快速打包生成免安装绿色版 exe。
@@ -139,7 +139,7 @@ python main.pyw
 
 ```text
 PickOS/
-├── main.pyw              # 主程序
+├── main.py               # 主程序
 ├── build.bat             # Windows 本地打包脚本
 ├── requirements.txt      # 依赖清单
 ├── README.md
@@ -383,7 +383,7 @@ The auto-updater invokes the installer with the following silent parameters:
 git clone https://github.com/wuweijia-star/PickOS.git
 cd PickOS
 pip install -r requirements.txt
-python main.pyw
+python main.py
 ```
 
 > You can also double-click `build.bat` to quickly build a portable green-version exe.
@@ -394,7 +394,7 @@ python main.pyw
 
 ```text
 PickOS/
-├── main.pyw              # Main program
+├── main.py               # Main program
 ├── build.bat             # Windows local build script
 ├── requirements.txt      # Dependency list
 ├── README.md

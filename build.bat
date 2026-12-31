@@ -12,7 +12,7 @@ echo.
 
 :: ============ 配置区 ============
 set "APP_NAME=PickOS"
-set "MAIN_FILE=main.pyw"
+set "MAIN_FILE=main.py"
 set "ICON_FILE=icon.ico"
 set "PYTHON_CMD=py -3.12"
 :: ★ 已删除硬编码 PYTHON312_DLL，改为下方动态获取
@@ -46,11 +46,11 @@ echo.
 
 :: ---- 2. 检查主文件 ----
 if not exist "%MAIN_FILE%" (
-    for %%f in (*.pyw) do (
+    for %%f in (*.py) do (
         set "MAIN_FILE=%%f"
         goto :got_main
     )
-    echo [错误] 未找到 .pyw 文件
+    echo [错误] 未找到 .py 文件
     pause
     exit /b 1
 )
