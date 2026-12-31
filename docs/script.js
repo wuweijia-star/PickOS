@@ -41,6 +41,27 @@
     el.textContent = now > startYear ? `${startYear}-${now}` : `${startYear}`;
   })();
 
+  /*0.5 液态滚动条：滚动时显现，停止 ~900ms 后自动隐藏 */
+  (function setupLiquidScrollbar() {
+    const root = document.documentElement;
+    let hideTimer = null;
+    const show = () => {
+      if (!root.classList.contains('is-scrolling')) {
+        root.classList.add('is-scrolling');
+      }
+      if (hideTimer) clearTimeout(hideTimer);
+      hideTimer = setTimeout(() => {
+        root.classList.remove('is-scrolling');
+        hideTimer = null;
+      }, 900);
+    };
+    window.addEventListener('scroll', show, { passive: true });
+    window.addEventListener('wheel', show, { passive: true });
+    window.addEventListener('touchmove', show, { passive: true });
+    window.addEventListener('keydown', (e) => {
+      if (['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key)) show();
+    });
+  })();
 
   /* 1. 光标 */
   const dot = document.getElementById('cursorDot');
