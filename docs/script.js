@@ -1,5 +1,11 @@
 (() => {
 
+  /* -2. 触屏 / 手机端判定：只在电脑端保留“橡皮筋”拖拽回弹，手机上整体关闭 */
+  const ELASTIC_OFF_MQ = window.matchMedia
+    ? window.matchMedia('(hover: none) and (pointer: coarse), (max-width: 900px)')
+    : null;
+  function elasticOff() { return ELASTIC_OFF_MQ ? ELASTIC_OFF_MQ.matches : false; }
+
   /* -1. 开场幕布 */
   (function setupIntro() {
     const veil = document.getElementById('introVeil');
@@ -1428,6 +1434,7 @@
   };
   function registerElasticChars(chars, root) {
     if (!chars || !chars.length) return null;
+    if (elasticOff()) return null;   // 手机端不绑定：文字不跟手、不回弹
     const group = {
       root,
       chars: chars.map(el => ({
@@ -1501,6 +1508,7 @@
     ensureElasticLoop();
   }
   function startElasticDrag(e, group, index) {
+    if (elasticOff()) return;   // 手机端屏蔽文字拖拽回弹
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault();
     e.stopPropagation();
@@ -1844,6 +1852,7 @@
     return Math.sign(v) * (max + (a - max) * 0.32);
   }
   function makeElasticBox(el, opts = {}) {
+    if (elasticOff()) return;   // 手机端不绑定：框不跟手、不回弹
     if (el.dataset.elasticBoxBound) return;
     el.dataset.elasticBoxBound = '1';
     el.classList.add('elastic-drag-box');
@@ -1866,6 +1875,7 @@
       max: opts.max || 42
     };
     el.addEventListener('pointerdown', (e) => {
+      if (elasticOff()) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       if (e.target.closest(BOX_IGNORE_SELECTOR)) return;
       const innerBox = e.target.closest('.elastic-drag-box');
@@ -1972,7 +1982,7 @@
         if (box.y > lim) { box.y = lim; if (box.vy > 0) box.vy = 0; }
         if (box.y < -lim) { box.y = -lim; if (box.vy < 0) box.vy = 0; }
       }
-      // 主体跟手：只保留位移，去掉左右压缩舒展形变（模糊占位框固定在原地，不动）
+     
       box.el.style.transform = `translate3d(${box.x.toFixed(2)}px, ${box.y.toFixed(2)}px, 0)`;
       anyMoving = true;
     }
@@ -1984,6 +1994,24 @@
     if (boxRaf) return;
     boxLast = performance.now();
     boxRaf = requestAnimationFrame(boxTick);
+  }
+
+  if (ELASTIC_OFF_MQ && ELASTIC_OFF_MQ.addEventListener) {
+    ELASTIC_OFF_MQ.addEventListener('change', () => {
+      if (!elasticOff()) return;
+      endElasticDrag();
+      document.body.classList.remove('is-box-dragging');
+      elasticBoxes.forEach(box => {
+        box.dragging = false;
+        box.pid = null;
+        box.x = 0; box.y = 0; box.vx = 0; box.vy = 0;
+        box.tx = 0; box.ty = 0;
+        box.el.style.transform = '';
+        box.el.classList.remove('is-elastic-dragging');
+        box.anchor.classList.remove('is-ghost-visible');
+      });
+      document.querySelectorAll('.elastic-char').forEach(el => { el.style.transform = ''; });
+    });
   }
   document.addEventListener('intro:done', () => {
     introDone = true;

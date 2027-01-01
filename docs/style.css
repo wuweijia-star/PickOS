@@ -743,3 +743,29 @@ html.is-scrolling ::-webkit-scrollbar-thumb:hover {
   box-shadow: 0 0 20px rgba(0, 102, 255, 0.75),
               inset 0 0 6px rgba(255, 255, 255, 0.55);
 }
+
+@media (hover: none) and (pointer: coarse), (max-width: 900px) {
+  
+  .elastic-char,
+  .decode-char {
+    pointer-events: none !important;
+    touch-action: pan-y !important;
+    transform: none !important;
+    will-change: auto !important;
+  }
+
+  .elastic-drag-box {
+    touch-action: auto !important;
+  }
+  .elastic-drag-box.is-elastic-dragging {
+    z-index: auto !important;
+    overflow: hidden !important;
+    box-shadow: none !important;
+    transform: none !important;
+    will-change: auto !important;
+    transition: none !important;
+  }
+  .elastic-frame-anchor {
+    display: none !important;
+  }
+}
