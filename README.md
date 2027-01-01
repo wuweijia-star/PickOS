@@ -27,7 +27,7 @@
   <img src="https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E8%BF%90%E8%A1%8C-%E6%95%B0%E6%8D%AE%E4%BF%9D%E5%AD%98%E5%9C%A8%E6%9C%AC%E6%9C%BA-0f766e?style=flat-square&logo=shield&logoColor=white" alt="Offline" />
 </p>
 
-<!-- SVG 横幅移到徽章下方 -->
+<!-- SVG 横幅 -->
 <p align="center">
   <img src="assets/readme-header.svg" width="100%" alt="PickOS Header" />
 </p>
@@ -47,11 +47,12 @@
 - 🎯 **成绩总览**：本次与上次成绩对比、进步 / 退步榜、考试加分规则
 - 📅 **首页看板**：便签、日历、倒计时、设备监控、签到
 - 🏆 **等级与成就**：20 级经验体系 + 40+ 成就系统
-- 🔐 **密码保护 / 智能解锁**：支持 U 盘插入自动解锁
+- 🔐 **密码保护 / 智能解锁**：支持 U 盘 / 设备自动解锁
 - 🧭 **首次启动引导**：Hello 动画、用户协议 / 隐私政策确认、快捷方式 / 名单 / 科目 / 密码一键配置
 - 🎨 **主题切换**：深色 / 浅色 / 自定义
 - 💾 **数据管理**：导出 Excel、自动备份、存储空间分析
-- 🔄 **在线更新**：内置一键检查更新，支持多镜像加速下载安装包
+- 🔄 **在线更新**：内置一键检查更新，支持多镜像加速下载
+- 🧩 **多模块源码结构**：已从单文件拆分为 `app / core / ui / system`，便于维护
 
 ### 🖥️ 界面展示
 
@@ -77,7 +78,7 @@
   <img src="assets/password-lock.gif" width="96%" alt="密码保护 - 安全验证" />
 </div>
 <div align="center">
-  <sub>隐私安全防护：支持密码验证，结合 U 盘智能解锁，全方位保护学生数据</sub>
+  <sub>隐私安全防护：支持密码验证，结合智能解锁，全方位保护学生数据</sub>
 </div>
 
 ---
@@ -86,6 +87,7 @@
 
 - **Python 3.12+**（源码运行）
 - **操作系统**：Windows 10 / 11（主要支持）/ macOS / Linux
+- **打包工具**：PyInstaller（`build.bat` 使用 `--onedir` 生成免安装文件夹版）
 
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.12+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python" />
@@ -98,29 +100,23 @@
 
 ## 🚀 快速开始
 
-### 方式一：下载安装包（推荐普通用户）
+### 方式一：下载发布包（推荐普通用户）
 
-前往 [Releases](https://github.com/wuweijia-star/PickOS/releases) 页面，下载最新安装包：
-
-```text
-PickOS_Setup_win64.zip
-```
-
-> 实际文件名以 Releases 页面显示为准。
-
-安装与升级说明：
-
-1. 双击运行安装包，按提示点击“下一步”即可。
-2. **安装过程不需要管理员权限**，默认安装到当前用户目录，不会触发 UAC 权限拦截。
-3. 从旧版本升级时，安装包会自动覆盖旧程序与运行库，**不会删除 `user` 数据文件夹**。
-4. 自动更新会保留 `user/data`、`user/exports`、`user/backups` 等用户数据。
-5. 新版本发布后，打开软件并点击「设置 → 检查更新」，即可一键下载并静默升级。
-
-自动更新调用安装包时使用以下静默参数：
+前往 [Releases](https://github.com/wuweijia-star/PickOS/releases) 页面，下载最新发布压缩包：
 
 ```text
-/VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+PickOS_win64.zip
 ```
+
+> 实际文件名以 Releases 页面显示为准。解压后双击 `PickOS.exe` 即可运行。
+
+使用说明：
+
+1. 将发布压缩包完整解压到一个**可写目录**（不要放在 `C:\Program Files` 等只读目录）。
+2. 双击 `PickOS.exe` 启动，首次运行会在程序目录自动创建 `user/` 数据目录。
+3. 升级时用新版本文件夹覆盖旧程序即可，**不要删除 `user/` 数据文件夹**。
+4. 新版本发布后，可在软件内点击「关于 / 设置 → 检查更新」下载更新。
+5. 程序会自动保留 `user/data`、`user/exports`、`user/backups` 等用户数据。
 
 ### 方式二：直接运行源码（推荐开发者）
 
@@ -128,10 +124,10 @@ PickOS_Setup_win64.zip
 git clone https://github.com/wuweijia-star/PickOS.git
 cd PickOS
 pip install -r requirements.txt
-python main.py
+python PickOS.py
 ```
 
-> 也可以直接双击 `build.bat` 快速打包生成免安装绿色版 exe。
+> 也可以直接双击 `build.bat`，使用 PyInstaller `onedir` 模式打包，输出到 `dist\PickOS\`。
 
 ---
 
@@ -139,25 +135,60 @@ python main.py
 
 ```text
 PickOS/
-├── main.py               # 主程序
-├── build.bat             # Windows 本地打包脚本
-├── requirements.txt      # 依赖清单
+├── PickOS.py                 # 程序入口
+├── build.bat                 # Windows 本地打包脚本（PyInstaller onedir）
+├── requirements.txt          # 依赖清单
 ├── README.md
-├── EULA.md               # 用户协议
-├── PRIVACY.md            # 隐私政策
-├── CONTRIBUTING.md       # 贡献指南
-├── SECURITY.md           # 安全策略
-├── LICENSE               # GPLv3 协议
-├── .github/              # Issue 模板与仓库配置
-├── assets/               # 演示图片 / 动图等资源
-├── docs/                 # GitHub Pages 落地页
-├── dist/                 # 打包后生成的运行目录（包含所有依赖）
-├── Output/               # Inno Setup 生成的 .exe 安装包目录
-└── user/                 # 首次启动后自动生成（已加入 .gitignore）
-    ├── data/             # 名单、积分、配置、成绩
-    ├── exports/          # 导出的 Excel 表格
-    └── backups/          # 自动备份的数据
+├── README_拆分说明.md        # 源码拆分说明
+├── LICENSE                   # GPLv3 协议
+├── EULA.md                   # 用户协议（仓库展示用，运行时读取 system/）
+├── PRIVACY.md                # 隐私政策（仓库展示用，运行时读取 system/）
+├── CONTRIBUTING.md           # 贡献指南
+├── SECURITY.md               # 安全策略
+├── assets/                   # README 演示图片 / 动图等资源
+├── docs/                     # GitHub Pages 落地页
+├── system/                   # 外部系统资源：协议、使用说明、图标等（随程序分发）
+├── app/                      # 基础设施层（不含业务）
+│   ├── __init__.py
+│   ├── config.py             # 配置读写
+│   ├── constants.py          # 全局常量、路径、系统元信息、可选依赖探测
+│   ├── docs.py               # system 文档 / 图标读取与占位符渲染
+│   ├── main.py               # 程序启动主体
+│   ├── paths.py              # 程序根目录与 system 资源目录定位
+│   ├── single_instance.py    # 单实例运行管理
+│   ├── theme.py              # 主题色与 QSS 换色
+│   └── updater.py            # 自动更新：查询、下载、校验、回滚
+├── core/                     # 纯业务逻辑层（不依赖界面）
+│   ├── __init__.py
+│   ├── achievements.py       # 成就系统
+│   ├── backup.py             # 数据备份管理
+│   ├── custom_lists.py       # 自定义名单读写
+│   ├── experience.py         # 经验、签到、每日上限
+│   ├── export.py             # 模板导出 / 兜底导出 / 成绩总览导出
+│   ├── import_assign.py      # 成绩批量导入与赋分
+│   ├── level.py              # 等级称号与经验表
+│   ├── scores.py             # 积分记录与总分计算
+│   ├── security.py           # 密码哈希、智能解锁设备识别
+│   ├── storage.py            # 存储分析规则
+│   └── students.py           # 学生名单读取
+├── ui/                       # 界面层
+│   ├── __init__.py
+│   ├── animation.py          # 动画工具
+│   ├── boot_splash.py        # 开机动画
+│   ├── main_window.py        # 主窗口装配、导航、托盘、快捷键
+│   ├── notifications.py      # Toast、升级弹窗、成就弹窗
+│   ├── onboarding.py         # 首次启动引导
+│   ├── styles.py             # 全局 QSS 样式
+│   ├── pages/                # 各功能页面（首页、录入、排行、成绩、名单、导出、设置、关于）
+│   ├── dialogs/              # 各对话框
+│   └── widgets/              # 自定义控件与特效
+└── user/                     # 首次启动后自动生成（已加入 .gitignore）
+    ├── data/                 # 名单、积分、配置、成绩
+    ├── exports/              # 导出的 Excel 表格
+    └── backups/              # 自动备份的数据
 ```
+
+> 打包后还会在程序目录生成 `dist\PickOS\` 与更新回滚用的 `PickOS_Backup\`，均已加入 `.gitignore`。
 
 ---
 
@@ -170,7 +201,12 @@ PickOS/
 | `user/data/config.json` | 系统配置、等级经验、主题设置 |
 | `user/data/班级名单.xlsx` | 学生名单 |
 | `user/data/班级积分记录.csv` | 积分原始记录 |
-| `user/data/notes.json` | 首页便签 |
+| `user/data/custom_lists.json` | 自定义名单数据 |
+| `user/data/current_scores.csv` | 本次考试成绩 |
+| `user/data/previous_scores.csv` | 上次考试成绩 |
+| `user/data/notes.json` | 首页便签（如启用） |
+
+`system/` 目录用于存放程序运行所需的用户协议、隐私政策、使用说明与图标等外部资源，修改文案或更换图标无需重新打包。
 
 ---
 
@@ -182,10 +218,10 @@ PickOS/
 **2. 为什么 Windows 会弹出“已保护你的电脑”拦截提示？**  
 由于本软件由个人开源开发，尚未购买商业数字签名证书，Windows Defender SmartScreen 可能会将新发布的文件识别为“未知发布者”。
 
-**解决办法**：在弹窗中点击 **“更多信息”**，然后点击 **“仍要运行”** 即可。未来版本正在尝试接入开源签名（SignPath），感谢理解。
+**解决办法**：在弹窗中点击 **“更多信息”**，然后点击 **“仍要运行”** 即可。未来版本正在尝试接入开源签名，感谢理解。
 
 **3. 为什么杀毒软件（如 360、火绒）会误报？**  
-本软件通过开源代码和 PyQt6 打包，无任何恶意行为。由于打包工具和缺乏商业签名的特性，部分严格的杀毒软件可能会误报。如遇此情况，请在杀毒软件中将本软件添加为信任。
+本软件通过开源代码和 PyQt6 + PyInstaller 打包，无任何恶意行为。由于打包工具和缺乏商业签名的特性，部分严格的杀毒软件可能会误报。如遇此情况，请在杀毒软件中将本软件添加为信任。
 
 <div align="center">
   <img src="assets/smartscreen-1.png" width="48%" alt="第一步：点击更多信息" />
@@ -221,6 +257,8 @@ PickOS/
 - 贡献指南：[查看 CONTRIBUTING.md](CONTRIBUTING.md)
 - 安全策略：[查看 SECURITY.md](SECURITY.md)
 
+> 程序运行时实际读取的是 `system/` 目录下的对应文档（`EULA.md` / `PRIVACY.md` / `USER_GUIDE.md` 等）。
+
 ---
 
 ## 🙏 致谢
@@ -228,8 +266,8 @@ PickOS/
 - [PyQt6](https://www.riverbankcomputing.com/software/pyqt/) —— Qt for Python
 - [PyQt-Fluent-Widgets](https://github.com/zhiyiYo/PyQt-Fluent-Widgets) —— Windows 11 风格组件库
 - [pandas](https://pandas.pydata.org/) / [openpyxl](https://openpyxl.readthedocs.io/) —— 数据处理
-- [Inno Setup](https://jrsoftware.org/isinfo.php) —— Windows 安装包制作工具
-- [SignPath Foundation](https://signpath.org/) —— 免费提供 Windows 安装包的数字签名
+- [PyInstaller](https://pyinstaller.org/) —— Python 应用打包工具
+- [SignPath Foundation](https://signpath.org/) —— 免费提供 Windows 应用数字签名（计划中）
 
 ---
 
@@ -282,7 +320,7 @@ PickOS/
   <img src="https://img.shields.io/badge/Offline-100%25%20Local-0f766e?style=flat-square&logo=shield&logoColor=white" alt="Offline" />
 </p>
 
-<!-- SVG 横幅移到徽章下方 -->
+<!-- SVG 横幅 -->
 <p align="center">
   <img src="assets/readme-header-en.svg" width="100%" alt="PickOS Header" />
 </p>
@@ -302,11 +340,12 @@ PickOS/
 - 🎯 **Grade Overview**: Current vs. previous comparison, progress / regression lists, exam bonus rules
 - 📅 **Dashboard**: Sticky notes, calendar, countdown, device monitoring, check-in
 - 🏆 **Levels & Achievements**: 20-level XP system + 40+ achievements
-- 🔐 **Password Protection / Smart Unlock**: Auto-unlock when a USB drive is plugged in
+- 🔐 **Password Protection / Smart Unlock**: Auto-unlock with authorized USB / device
 - 🧭 **First-Run Guide**: Hello animation, EULA / privacy policy confirmation, one-click setup for shortcuts / roster / subjects / password
 - 🎨 **Theme Switching**: Dark / Light / Custom
 - 💾 **Data Management**: Export to Excel, auto backup, storage usage analysis
 - 🔄 **Online Updates**: Built-in one-click update check with multi-mirror accelerated downloads
+- 🧩 **Modular Source Layout**: Split into `app / core / ui / system` for easier maintenance
 
 ### 🖥️ Screenshots
 
@@ -332,7 +371,7 @@ PickOS/
   <img src="assets/password-lock.gif" width="80%" alt="Password Protection - Security Verification" />
 </div>
 <div align="center">
-  <sub>Privacy & Security: Supports password verification and USB smart unlock to fully protect student data.</sub>
+  <sub>Privacy & Security: Supports password verification and smart unlock to fully protect student data.</sub>
 </div>
 
 ---
@@ -341,6 +380,7 @@ PickOS/
 
 - **Python 3.12+** (running from source)
 - **OS**: Windows 10 / 11 (primary support) / macOS / Linux
+- **Build Tool**: PyInstaller (`build.bat` uses `--onedir` portable folder output)
 
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.12+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python" />
@@ -353,29 +393,23 @@ PickOS/
 
 ## 🚀 Getting Started
 
-### Option 1: Download the Installer (recommended for regular users)
+### Option 1: Download the Release Package (recommended for regular users)
 
-Go to the [Releases](https://github.com/wuweijia-star/PickOS/releases) page and download the latest installer:
-
-```text
-PickOS_Setup_win64.zip
-```
-
-> The actual filename may differ; refer to the Releases page.
-
-Installation & upgrade notes:
-
-1. Double-click the installer and follow the "Next" prompts.
-2. **No administrator privileges are required**; it installs to the current user directory by default and does not trigger UAC prompts.
-3. When upgrading from an older version, the installer automatically overwrites the old program and runtime libraries, but **does not delete your `user` data folder**.
-4. Auto-update preserves user data such as `user/data`, `user/exports`, and `user/backups`.
-5. When a new version is released, open the app and click "Settings -> Check for Updates" to download and silently upgrade in one click.
-
-The auto-updater invokes the installer with the following silent parameters:
+Go to the [Releases](https://github.com/wuweijia-star/PickOS/releases) page and download the latest package:
 
 ```text
-/VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+PickOS_win64.zip
 ```
+
+> The actual filename may differ; refer to the Releases page. Extract it and double-click `PickOS.exe`.
+
+Notes:
+
+1. Extract the release package to a **writable directory** (do not place it under `C:\Program Files` or other read-only locations).
+2. Double-click `PickOS.exe`; on first launch a `user/` data folder is created next to the program.
+3. When upgrading, overwrite the old program files with the new folder, but **do not delete the `user/` data folder**.
+4. When a new version is released, open the app and click "About / Settings → Check for Updates".
+5. User data under `user/data`, `user/exports`, and `user/backups` is preserved.
 
 ### Option 2: Run from Source (recommended for developers)
 
@@ -383,10 +417,10 @@ The auto-updater invokes the installer with the following silent parameters:
 git clone https://github.com/wuweijia-star/PickOS.git
 cd PickOS
 pip install -r requirements.txt
-python main.py
+python PickOS.py
 ```
 
-> You can also double-click `build.bat` to quickly build a portable green-version exe.
+> You can also double-click `build.bat` to build a portable folder with PyInstaller `onedir` into `dist\PickOS\`.
 
 ---
 
@@ -394,25 +428,60 @@ python main.py
 
 ```text
 PickOS/
-├── main.py               # Main program
-├── build.bat             # Windows local build script
-├── requirements.txt      # Dependency list
+├── PickOS.py                 # Program entry
+├── build.bat                 # Windows local build script (PyInstaller onedir)
+├── requirements.txt          # Dependency list
 ├── README.md
-├── EULA.md               # End User License Agreement
-├── PRIVACY.md            # Privacy Policy
-├── CONTRIBUTING.md       # Contributing Guidelines
-├── SECURITY.md           # Security Policy
-├── LICENSE               # GPLv3 license
-├── .github/              # Issue templates and repository config
-├── assets/               # Demo images / gifs and other resources
-├── docs/                 # GitHub Pages landing page
-├── dist/                 # Build output directory (contains all dependencies)
-├── Output/               # Inno Setup .exe installer output directory
-└── user/                 # Auto-generated on first launch (already in .gitignore)
-    ├── data/             # Roster, points, config, grades
-    ├── exports/          # Exported Excel files
-    └── backups/          # Auto-backed-up data
+├── README_拆分说明.md        # Source split notes
+├── LICENSE                   # GPLv3 license
+├── EULA.md                   # User agreement (for repository display; runtime reads system/)
+├── PRIVACY.md                # Privacy policy (for repository display; runtime reads system/)
+├── CONTRIBUTING.md           # Contributing guidelines
+├── SECURITY.md               # Security policy
+├── assets/                   # README screenshots / GIFs
+├── docs/                     # GitHub Pages landing page
+├── system/                   # External system resources: agreements, guide, icons (distributed with app)
+├── app/                      # Infrastructure layer
+│   ├── __init__.py
+│   ├── config.py             # Config read/write
+│   ├── constants.py          # Global constants, paths, system metadata, optional deps
+│   ├── docs.py               # system docs / icon loading and placeholder rendering
+│   ├── main.py               # Application startup body
+│   ├── paths.py              # Program root & system resource path resolution
+│   ├── single_instance.py    # Single-instance management
+│   ├── theme.py              # Theme colors & QSS replacement
+│   └── updater.py            # Auto-update: check, download, verify, rollback
+├── core/                     # Pure business logic layer (UI-independent)
+│   ├── __init__.py
+│   ├── achievements.py       # Achievements
+│   ├── backup.py             # Backup manager
+│   ├── custom_lists.py       # Custom list read/write
+│   ├── experience.py         # XP, check-in, daily limits
+│   ├── export.py             # Template / fallback / score overview export
+│   ├── import_assign.py      # Batch score import & assignment
+│   ├── level.py              # Level titles & XP table
+│   ├── scores.py             # Score records & total calculation
+│   ├── security.py           # Password hash, smart unlock devices
+│   ├── storage.py            # Storage analysis rules
+│   └── students.py           # Student roster loading
+├── ui/                       # UI layer
+│   ├── __init__.py
+│   ├── animation.py          # Animation helpers
+│   ├── boot_splash.py        # Boot animation
+│   ├── main_window.py        # Main window, navigation, tray, shortcuts
+│   ├── notifications.py      # Toast, level-up & achievement popups
+│   ├── onboarding.py         # First-run guide
+│   ├── styles.py             # Global QSS styles
+│   ├── pages/                # Pages (home, input, ranking, scores, lists, export, settings, about)
+│   ├── dialogs/              # Dialogs
+│   └── widgets/              # Custom widgets & effects
+└── user/                     # Auto-generated on first launch (ignored by .gitignore)
+    ├── data/                 # Roster, points, config, scores
+    ├── exports/              # Exported Excel files
+    └── backups/              # Auto backups
 ```
+
+> After packaging, `dist\PickOS\` and the update rollback folder `PickOS_Backup\` may be generated; both are in `.gitignore`.
 
 ---
 
@@ -425,7 +494,12 @@ All data is stored in the `user/` folder inside the **program directory**, and i
 | `user/data/config.json` | System config, level XP, theme settings |
 | `user/data/班级名单.xlsx` | Student roster |
 | `user/data/班级积分记录.csv` | Raw points records |
-| `user/data/notes.json` | Dashboard sticky notes |
+| `user/data/custom_lists.json` | Custom lists |
+| `user/data/current_scores.csv` | Current exam scores |
+| `user/data/previous_scores.csv` | Previous exam scores |
+| `user/data/notes.json` | Dashboard sticky notes (if enabled) |
+
+The `system/` directory stores external resources such as the user agreement, privacy policy, user guide, and icon. You can change the text or icon without rebuilding the app.
 
 ---
 
@@ -440,7 +514,7 @@ Because this is an open-source project, we have not purchased a commercial code-
 **Solution**: Click **"More info"** in the warning dialog and then click **"Run anyway"**.
 
 **3. Why do antivirus programs (like 360, Huorong) falsely flag the software?**  
-The software is packaged using open-source code and PyQt6 with zero malicious behavior. Due to the packaging nature and lack of commercial signatures, strict antivirus engines may falsely flag it. Please add the software to your antivirus whitelist/trust list.
+The software is packaged using open-source code, PyQt6, and PyInstaller with zero malicious behavior. Due to the packaging nature and lack of commercial signatures, strict antivirus engines may falsely flag it. Please add the software to your antivirus whitelist/trust list.
 
 <div align="center">
   <img src="assets/smartscreen-1.png" width="48%" alt="Step 1: Click More info" />
@@ -476,6 +550,8 @@ See [LICENSE](LICENSE) for the full license.
 - Contributing Guidelines: [View CONTRIBUTING.md](CONTRIBUTING.md)
 - Security Policy: [View SECURITY.md](SECURITY.md)
 
+> At runtime, the app reads the corresponding documents from the `system/` directory (`EULA.md` / `PRIVACY.md` / `USER_GUIDE.md`, etc.).
+
 ---
 
 ## 🙏 Acknowledgements
@@ -483,8 +559,8 @@ See [LICENSE](LICENSE) for the full license.
 - [PyQt6](https://www.riverbankcomputing.com/software/pyqt/) — Qt for Python
 - [PyQt-Fluent-Widgets](https://github.com/zhiyiYo/PyQt-Fluent-Widgets) — Windows 11 style widget library
 - [pandas](https://pandas.pydata.org/) / [openpyxl](https://openpyxl.readthedocs.io/) — Data processing
-- [Inno Setup](https://jrsoftware.org/isinfo.php) — Windows installer builder
-- [SignPath Foundation](https://signpath.org/) — Free code signing for Windows installers
+- [PyInstaller](https://pyinstaller.org/) — Python application packaging
+- [SignPath Foundation](https://signpath.org/) — Free code signing for Windows apps (planned)
 
 ---
 

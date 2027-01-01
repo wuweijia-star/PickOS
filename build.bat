@@ -1,144 +1,102 @@
 @echo off
 chcp 65001 >nul
 setlocal enabledelayedexpansion
-title PickOS 打包工具（Python 3.12 · onedir）
+title PickOS 打包工具（拆分版 · onedir）
 cd /d "%~dp0"
 
 echo ============================================
-echo    PickOS 班级管理系统 - 打包工具
-echo    打包环境：Python 3.12  ·  onedir 模式
+echo    PickOS 班级管理系统 - 打包工具（拆分版）
+echo    模式：onedir  ·  入口：PickOS.py
 echo ============================================
 echo.
 
 :: ============ 配置区 ============
 set "APP_NAME=PickOS"
-set "MAIN_FILE=main.py"
-set "ICON_FILE=icon.ico"
-set "PYTHON_CMD=py -3.12"
-:: ★ 已删除硬编码 PYTHON312_DLL，改为下方动态获取
+set "MAIN_FILE=PickOS.py"
+set "SYSTEM_DIR=system"
 :: ================================
 
-:: ---- 1. 检查 Python 3.12 ----
-echo [1/6] 检查 Python 3.12...
-%PYTHON_CMD% --version >nul 2>&1
-if errorlevel 1 (
-    echo [错误] 未检测到 Python 3.12
+:: ---- 1. 自动检测 Python ----
+echo [1/5] 检测 Python...
+set "PYTHON_CMD="
+py -3.12 --version >nul 2>&1
+if not errorlevel 1 set "PYTHON_CMD=py -3.12"
+if not defined PYTHON_CMD (
+    python --version >nul 2>&1
+    if not errorlevel 1 set "PYTHON_CMD=python"
+)
+if not defined PYTHON_CMD (
+    py --version >nul 2>&1
+    if not errorlevel 1 set "PYTHON_CMD=py"
+)
+if not defined PYTHON_CMD (
+    echo [错误] 未检测到可用的 Python
     pause
     exit /b 1
 )
+echo 使用 Python：%PYTHON_CMD%
 %PYTHON_CMD% --version
 echo.
 
-:: ★ 动态获取 python312.dll 的真实路径（仅用于启动前检查与信息输出）
-::   PyInstaller 6.x 的 onedir 模式会自动把 python312.dll 收进 _internal/，
-::   这里不再需要 --add-binary。
-for /f "delims=" %%i in ('%PYTHON_CMD% -c "import sys,os;print(os.path.dirname(sys.executable))"') do set "PYTHON_DIR=%%i"
-set "PYTHON312_DLL=%PYTHON_DIR%\python312.dll"
-if not exist "%PYTHON312_DLL%" (
-    echo [错误] 找不到 python312.dll：%PYTHON312_DLL%
-    echo 请确认 Python 3.12 安装完整
-    pause
-    exit /b 1
-)
-echo Python 目录：%PYTHON_DIR%
-echo python312.dll：%PYTHON312_DLL%
-echo.
-
-:: ---- 2. 检查主文件 ----
+:: ---- 2. 检查入口文件 ----
 if not exist "%MAIN_FILE%" (
-    for %%f in (*.py) do (
-        set "MAIN_FILE=%%f"
-        goto :got_main
-    )
-    echo [错误] 未找到 .py 文件
+    echo [错误] 找不到入口文件 %MAIN_FILE%
     pause
     exit /b 1
 )
-:got_main
-echo 主文件：%MAIN_FILE%
+echo 入口文件：%MAIN_FILE%
 echo.
 
 :: ---- 3. 安装依赖 ----
-echo [2/6] 检查依赖...
-
-:: ★ 基础依赖：pypi 失败自动回退清华镜像
-%PYTHON_CMD% -m pip install PyQt6 openpyxl pandas psutil lunardate certifi -i https://pypi.org/simple/
+echo [2/5] 检查并安装依赖...
+set "PKGS=PyQt6 PyQt6-Fluent-Widgets pandas openpyxl psutil certifi darkdetect lunardate pyinstaller"
+%PYTHON_CMD% -m pip install %PKGS% -i https://pypi.org/simple/
 if errorlevel 1 (
-    echo [提示] pypi 失败，改用清华镜像重试...
-    %PYTHON_CMD% -m pip install PyQt6 openpyxl pandas psutil lunardate certifi -i https://pypi.tuna.tsinghua.edu.cn/simple
+    echo [提示] 官方源失败，改用清华镜像重试...
+    %PYTHON_CMD% -m pip install %PKGS% -i https://pypi.tuna.tsinghua.edu.cn/simple
 )
 if errorlevel 1 (
-    echo [错误] 基础依赖安装失败
+    echo [错误] 依赖安装失败
     pause
     exit /b 1
 )
 
-:: ★ qfluentwidgets：同样加镜像回退 + 错误检查
-%PYTHON_CMD% -m pip install PyQt6-Fluent-Widgets -i https://pypi.org/simple/
+echo 验证依赖与模块...
+%PYTHON_CMD% -c "import PyQt6, qfluentwidgets, pandas, openpyxl, certifi, psutil; import app, core, ui; print('[OK] 依赖与模块正常')"
 if errorlevel 1 (
-    echo [提示] pypi 失败，改用清华镜像重试...
-    %PYTHON_CMD% -m pip install PyQt6-Fluent-Widgets -i https://pypi.tuna.tsinghua.edu.cn/simple
-)
-if errorlevel 1 (
-    echo [错误] PyQt6-Fluent-Widgets 安装失败
-    pause
-    exit /b 1
-)
-
-:: ★ pyinstaller：同样加镜像回退 + 错误检查
-%PYTHON_CMD% -m pip install pyinstaller -i https://pypi.org/simple/
-if errorlevel 1 (
-    echo [提示] pypi 失败，改用清华镜像重试...
-    %PYTHON_CMD% -m pip install pyinstaller -i https://pypi.tuna.tsinghua.edu.cn/simple
-)
-if errorlevel 1 (
-    echo [错误] PyInstaller 安装失败
-    pause
-    exit /b 1
-)
-
-echo 验证依赖...
-%PYTHON_CMD% -c "import PyQt6; import qfluentwidgets; import pandas; import openpyxl; import psutil; import lunardate; print('[OK] 依赖正常')"
-if errorlevel 1 (
-    echo [错误] 依赖导入失败
+    echo [错误] 依赖或模块导入失败
     pause
     exit /b 1
 )
 echo.
 
-:: ---- 4. 清理 ----
-echo [3/6] 清理旧文件...
+:: ---- 4. 清理旧构建 ----
+echo [3/5] 清理旧构建...
 if exist "build" rmdir /s /q "build"
 if exist "dist" rmdir /s /q "dist"
 if exist "%APP_NAME%.spec" del /q "%APP_NAME%.spec"
 echo.
 
-:: ---- 5. 打包（onedir）----
-echo [4/6] 开始打包（约 3-8 分钟）...
-echo.
+:: ---- 5. 图标自动查找 ----
+set "ICON_FILE="
+if exist "system\icon.ico" set "ICON_FILE=system\icon.ico"
+if not defined ICON_FILE if exist "system\PickOS.ico" set "ICON_FILE=system\PickOS.ico"
+if not defined ICON_FILE if exist "system\app.ico" set "ICON_FILE=system\app.ico"
+if not defined ICON_FILE if exist "icon.ico" set "ICON_FILE=icon.ico"
+if not defined ICON_FILE if exist "PickOS.ico" set "ICON_FILE=PickOS.ico"
 
 set "ICON_ARG="
-if exist "%ICON_FILE%" (
-    set ICON_ARG=--icon="%ICON_FILE%"
+if defined ICON_FILE (
+    set "ICON_ARG=--icon=%ICON_FILE%"
     echo 使用图标：%ICON_FILE%
 ) else (
-    echo [提示] 无图标，使用默认
+    echo [提示] 未找到图标，使用默认图标
 )
 echo.
 
-:: ★ 说明：
-::   · 去掉了 --add-binary "%PYTHON312_DLL%;."（PyInstaller hook 自动处理）
-::   · 去掉了 --collect-all PyQt6（会拖进 QtOpenGL/QtMultimedia 等，体积暴增）
-::   · 去掉了 --noupx（PyInstaller 6.x 默认就不带 UPX）
-::   · 调试阶段可临时把 --windowed 改成 --console，方便看报错
-::
-:: ★ 可选：如果想让"新手引导 → 创建桌面快捷方式"在打包后也能用，
-::   请先执行：  py -3.12 -m pip install pywin32
-::   然后在本文件末尾追加以下 hidden-import：
-::       --hidden-import=win32com ^
-::       --hidden-import=win32com.client ^
-::       --hidden-import=pythoncom ^
-::   （不加也没关系，程序会走 try/except 分支，只是该功能会提示"缺少 pywin32"）
+:: ---- 6. 打包 ----
+echo [4/5] 开始打包（约 3-8 分钟）...
+echo.
 
 %PYTHON_CMD% -m PyInstaller ^
     --noconfirm ^
@@ -146,45 +104,66 @@ echo.
     --windowed ^
     --onedir ^
     --name "%APP_NAME%" ^
+    --paths "." ^
     !ICON_ARG! ^
     --collect-all qfluentwidgets ^
+    --collect-submodules app ^
+    --collect-submodules core ^
+    --collect-submodules ui ^
     --collect-data pandas ^
     --collect-data numpy ^
     --collect-data certifi ^
     --collect-submodules openpyxl ^
     --collect-submodules psutil ^
-    --hidden-import=lunardate ^
-    --hidden-import=darkdetect ^
-    --hidden-import=ctypes ^
-    --hidden-import=ctypes.wintypes ^
-    --hidden-import=sqlite3 ^
     --hidden-import=PyQt6.QtSvg ^
     --hidden-import=PyQt6.QtSvgWidgets ^
     --hidden-import=PyQt6.QtNetwork ^
     --hidden-import=PyQt6.QtPrintSupport ^
+    --hidden-import=darkdetect ^
+    --hidden-import=lunardate ^
+    --hidden-import=winreg ^
+    --hidden-import=ctypes ^
+    --hidden-import=ctypes.wintypes ^
+    --hidden-import=sqlite3 ^
     "%MAIN_FILE%"
 
 if errorlevel 1 (
     echo.
     echo [错误] 打包失败
+    echo 如果闪退，请把 --windowed 临时改成 --console 重打一次看报错
     pause
     exit /b 1
 )
 
+:: ---- 7. 复制 system 资源到 exe 同级目录 ----
 echo.
-echo [√] 打包成功
+echo [5/5] 复制 system 资源...
+if exist "%SYSTEM_DIR%" (
+    if not exist "dist\%APP_NAME%\%SYSTEM_DIR%" mkdir "dist\%APP_NAME%\%SYSTEM_DIR%"
+    xcopy "%SYSTEM_DIR%\*" "dist\%APP_NAME%\%SYSTEM_DIR%\" /E /I /Y /Q >nul
+    echo 已复制 %SYSTEM_DIR%\ 到 dist\%APP_NAME%\%SYSTEM_DIR%\
+) else (
+    echo [提示] 未找到 %SYSTEM_DIR%\ 文件夹，跳过复制
+)
+
+if not exist "dist\%APP_NAME%\%APP_NAME%.exe" (
+    echo [错误] 未生成 %APP_NAME%.exe
+    pause
+    exit /b 1
+)
 echo.
+
 echo ============================================
-echo   输出目录：dist\%APP_NAME%\
-echo   可执行文件：%APP_NAME%.exe
+echo    打包完成
+echo    目录：dist\%APP_NAME%\
+echo    EXE ：dist\%APP_NAME%\%APP_NAME%.exe
 echo ============================================
 echo.
-echo [重要提示]
-echo   1. onedir 模式：双击即开，启动很快，无临时目录警告
-echo   2. 分发时把整个 dist\%APP_NAME%\ 文件夹一起拷走
-echo   3. 数据仍会在 exe 同目录创建 user\ 文件夹
-echo   4. 若首次启动闪退，请把 --windowed 换成 --console 重打一次看报错
-echo   5. 不要把 exe 放到 C:\Program Files 这类只读目录，否则 user\ 无法写入
+echo [打包后自检]
+echo   1. 把 dist\%APP_NAME%\ 整个复制到别的空目录，双击 exe 测试
+echo   2. 确认 dist\%APP_NAME%\system\ 存在（图标/协议文档靠它）
+echo   3. 测试：启动、首页、录积分、导出、主题切换、关于页彩蛋、检查更新
+echo   4. 分发时把整个 dist\%APP_NAME%\ 文件夹打包发给别人
 echo.
 
 choice /c YN /m "是否立即打开输出目录"
