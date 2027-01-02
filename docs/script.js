@@ -2042,9 +2042,8 @@
     const eqBars      = musicToggle ? [].slice.call(musicToggle.querySelectorAll('.eq i')) : [];
     if (!musicToggle || !musicPanel || !musicBar || !barCanvas) return;
 
-   
     const AUDIO_SRC = 'assets/bgm.mp3';
-    const MAX_GAIN  = 1.6;   /* 觉得声音小就改 2.2 */
+    const MAX_GAIN  = 2.2; /* 觉得小可改 2.6 */
 
     const state = { on: true, vol: 1.0, playing: false, ready: false, error: false, starting: false };
     try {
@@ -2057,7 +2056,7 @@
     } catch (e) {}
     const save = () => { try { localStorage.setItem('pickos_bgm', JSON.stringify({ on: state.on, vol: state.vol })); } catch (e) {} };
 
-    /* ---------- 音频引擎：<audio> -> master -> analyser -> compressor -> destination ---------- */
+    /* ---------- 音频引擎 ---------- */
     const AudioEngine = (function(){
       let ctx = null, master = null, comp = null, analyser = null, audio = null, srcNode = null;
 
@@ -2075,11 +2074,11 @@
         analyser.smoothingTimeConstant = 0.5;
 
         comp = ctx.createDynamicsCompressor();
-        comp.threshold.value = -10;
-        comp.knee.value = 18;
-        comp.ratio.value = 4;
-        comp.attack.value = 0.004;
-        comp.release.value = 0.18;
+        comp.threshold.value = -8;
+        comp.knee.value = 16;
+        comp.ratio.value = 3;
+        comp.attack.value = 0.003;
+        comp.release.value = 0.2;
 
         master.connect(analyser);
         analyser.connect(comp);
@@ -2093,6 +2092,7 @@
           state.error = true;
           state.ready = false;
           state.playing = false;
+          state.starting = false;
           setUI();
         });
 
@@ -2102,26 +2102,31 @@
         return ctx;
       }
 
-      async function start(){
-        if (!init()) return false;
+      function start(){
+        if (!init()) return Promise.resolve(false);
+        if (state.error) return Promise.resolve(false);
+
+        /* 必须在用户手势同步栈里恢复 AudioContext */
         if (ctx.state === 'suspended') {
-          try {
-            await Promise.race([ctx.resume(), new Promise(r => setTimeout(r, 300))]);
-          } catch (e) {}
+          const r = ctx.resume();
+          if (r && r.catch) r.catch(() => {});
         }
-        if (ctx.state !== 'running') return false;
-        if (state.error) return false;
+
+        let playP;
         try {
-          await audio.play();
-        } catch (err) {
-          return false;
+          playP = audio.play();
+        } catch (e) {
+          return Promise.resolve(false);
         }
-        const t = ctx.currentTime;
-        const target = Math.min(2.2, Math.max(0.0001, state.vol * MAX_GAIN));
-        master.gain.cancelScheduledValues(t);
-        master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), t);
-        master.gain.linearRampToValueAtTime(target, t + 0.5);
-        return true;
+
+        return Promise.resolve(playP).then(() => {
+          const t = ctx.currentTime;
+          const target = Math.min(2.6, Math.max(0.0001, state.vol * MAX_GAIN));
+          master.gain.cancelScheduledValues(t);
+          master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), t);
+          master.gain.linearRampToValueAtTime(target, t + 0.45);
+          return true;
+        }).catch(() => false);
       }
 
       function stop(){
@@ -2130,14 +2135,14 @@
           const t = ctx.currentTime;
           master.gain.cancelScheduledValues(t);
           master.gain.setValueAtTime(master.gain.value, t);
-          master.gain.linearRampToValueAtTime(0.0001, t + 0.3);
+          master.gain.linearRampToValueAtTime(0.0001, t + 0.25);
         }
       }
 
       function setVolume(v){
         state.vol = Math.min(1, Math.max(0, v));
         if (ctx && state.playing) {
-          master.gain.setTargetAtTime(Math.min(2.2, state.vol * MAX_GAIN), ctx.currentTime, 0.05);
+          master.gain.setTargetAtTime(Math.min(2.6, state.vol * MAX_GAIN), ctx.currentTime, 0.05);
         }
         save();
       }
@@ -2228,7 +2233,9 @@
       musicToggle.setAttribute('aria-pressed', String(state.playing));
       musicPlay.classList.toggle('paused', !state.playing);
       if (state.error) musicState.textContent = '缺少音频';
-      else if (!state.ready) musicState.textContent = state.starting ? '加载中' : '待授权';
+      else if (state.starting) musicState.textContent = '加载中';
+      else if (!state.on) musicState.textContent = '已暂停';
+      else if (!state.ready) musicState.textContent = '待授权';
       else musicState.textContent = state.playing ? '播放中' : '已暂停';
       musicState.classList.toggle('on', state.playing);
       const pct = (state.vol * 100).toFixed(1) + '%';
@@ -2248,46 +2255,49 @@
         document.removeEventListener('pointerdown', retry, true);
         document.removeEventListener('keydown', retry, true);
         document.removeEventListener('touchstart', retry, true);
-        /* 音乐控件自己会处理，不抢 */
         if (e && e.target && e.target.closest && e.target.closest('.music-wrap')) return;
         if (state.error) return;
-        if (state.on && !state.playing && !state.starting) play();
+        if (state.on && !state.playing) play();
       };
       document.addEventListener('pointerdown', retry, true);
       document.addEventListener('keydown', retry, true);
       document.addEventListener('touchstart', retry, true);
     }
 
+    let playToken = 0;
     function play(){
-      if (state.starting || state.playing || state.error) return;
+      if (state.playing || state.error) return;
+      const token = ++playToken;
       state.starting = true;
+      state.on = true;
       setUI();
       AudioEngine.start().then(ok => {
+        if (token !== playToken) return;
         state.starting = false;
-        if (ok && !state.on) {          /* 加载中用户点了暂停 */
-          AudioEngine.stop();
+        if (ok) {
+          state.ready = true;
+          state.playing = true;
+          setUI();
+          save();
+        } else {
           state.ready = false;
           state.playing = false;
           setUI();
-          return;
+          armGesture();
         }
-        state.ready = ok;
-        state.playing = ok;
-        if (ok) state.on = true;
-        setUI();
-        if (ok) save();
-        else armGesture();
       });
     }
     function pause(){
+      playToken++;
       AudioEngine.stop();
+      state.starting = false;
       state.playing = false;
       state.on = false;
       setUI();
       save();
     }
     function togglePlay(){
-      if (state.playing || state.starting) pause();
+      if (state.playing) pause();
       else play();
     }
 
@@ -2316,7 +2326,6 @@
       setUI();
     });
 
-    /* 长音乐条：点按 = 播放/暂停，拖动 = 音量 */
     let dragging = false, moved = false, startX = 0;
     const volFromEvent = e => {
       const r = musicBar.getBoundingClientRect();
