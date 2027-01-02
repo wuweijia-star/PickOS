@@ -2043,7 +2043,7 @@
     if (!musicToggle || !musicPanel || !musicBar || !barCanvas) return;
 
     const AUDIO_SRC = 'assets/bgm.mp3';
-    const MAX_GAIN  = 2.4;   /* 整体音量：嫌小可改 3.0，嫌大改 1.8 */
+    const MAX_GAIN  = 2.4;
 
     const state = {
       on: true,
@@ -2069,7 +2069,7 @@
       } catch (e) {}
     };
 
-    /* ---------- 音频引擎：audio -> master -> analyser -> compressor -> destination ---------- */
+    /* ---------- 音频引擎 ---------- */
     const AudioEngine = (function(){
       let ctx = null;
       let master = null;
@@ -2094,7 +2094,6 @@
         return audio;
       }
 
-      /* 页面加载时就提前下载 bgm.mp3 */
       function preload(){
         const a = ensureAudio();
         if (a.readyState < 2) {
@@ -2153,17 +2152,12 @@
         if (!init()) return Promise.resolve(false);
         if (state.error) return Promise.resolve(false);
 
-        /* 必须在用户手势同步栈里调用 resume 和 play */
-        let resumeP;
+        /* 不 await ctx.resume()，它被自动播放拦截时会永远 pending */
         if (ctx.state === 'suspended') {
           try {
-            resumeP = ctx.resume();
-            if (resumeP && resumeP.catch) resumeP.catch(() => {});
-          } catch (e) {
-            resumeP = Promise.reject(e);
-          }
-        } else {
-          resumeP = Promise.resolve();
+            const r = ctx.resume();
+            if (r && r.catch) r.catch(() => {});
+          } catch (e) {}
         }
 
         let playP;
@@ -2173,15 +2167,44 @@
           return Promise.resolve(false);
         }
 
-        return Promise.allSettled([resumeP, playP]).then(results => {
-          const resumedOk = ctx.state === 'running';
-          const playedOk = results[1].status === 'fulfilled' && !audio.paused;
-          if (!resumedOk || !playedOk) {
-            if (audio.error) state.error = true;
-            return false;
-          }
-          applyGain(true);
-          return true;
+        return Promise.resolve(playP).then(() => {
+          const finish = () => {
+            if (ctx.state !== 'running' || audio.paused) return false;
+            applyGain(true);
+            return true;
+          };
+
+          if (ctx.state === 'running') return finish();
+
+          return new Promise(resolve => {
+            let done = false;
+            const end = val => {
+              if (done) return;
+              done = true;
+              resolve(val);
+            };
+
+            const timer = setTimeout(() => end(finish()), 250);
+
+            try {
+              const r2 = ctx.resume();
+              if (r2 && r2.then) {
+                r2.then(() => {
+                  clearTimeout(timer);
+                  end(finish());
+                }).catch(() => {
+                  clearTimeout(timer);
+                  end(false);
+                });
+              } else {
+                clearTimeout(timer);
+                end(finish());
+              }
+            } catch (e) {
+              clearTimeout(timer);
+              end(false);
+            }
+          });
         }).catch(() => false);
       }
 
@@ -2213,7 +2236,7 @@
       return { preload, init, start, stop, setVolume, freqData };
     })();
 
-    /* ---------- 可视化：短音乐条均衡器 + 长音乐条 Canvas ---------- */
+    /* ---------- 可视化 ---------- */
     const BANDS = [
       [2, 12],
       [12, 36],
@@ -2262,7 +2285,7 @@
         const abs = Math.min(1, Math.pow(raw / 255, 0.65) * 1.4);
         const mix = norm * 0.55 + abs * 0.45;
 
-        const h = 5 + Math.pow(mix, 0.75) * 14.5;  /* 5 ~ 19.5px */
+        const h = 5 + Math.pow(mix, 0.75) * 14.5;
         el.style.height = h.toFixed(1) + 'px';
       });
     }
@@ -2309,7 +2332,7 @@
       raf = requestAnimationFrame(tick);
     }
 
-    /* ---------- 面板与 UI ---------- */
+    /* ---------- UI ---------- */
     function closeMore(){
       if (typeof closeMoreMenu === 'function') {
         closeMoreMenu();
@@ -2350,7 +2373,7 @@
       musicVolOut.textContent = String(Math.round(state.vol * 100));
     }
 
-    /* ---------- 自动播放被拦后的首次手势重试 ---------- */
+    /* ---------- 手势重试 ---------- */
     let gestureArmed = false;
 
     function armGesture(){
@@ -2363,10 +2386,9 @@
         document.removeEventListener('keydown', retry, true);
         document.removeEventListener('touchstart', retry, true);
 
-        /* 音乐控件自己的点击会走按钮逻辑，这里不抢 */
         if (e && e.target && e.target.closest && e.target.closest('.music-wrap')) return;
         if (state.error) return;
-        if (state.on && !state.playing && !state.starting) play();
+        if (state.on && !state.playing) play(true);
       };
 
       document.addEventListener('pointerdown', retry, true);
@@ -2376,8 +2398,9 @@
 
     let playToken = 0;
 
-    function play(){
-      if (state.playing || state.starting || state.error) return;
+    function play(force = false){
+      if (state.error) return;
+      if (!force && (state.playing || state.starting)) return;
 
       const token = ++playToken;
       state.starting = true;
@@ -2412,9 +2435,9 @@
       save();
     }
 
-    function togglePlay(){
+    function togglePlay(force = false){
       if (state.playing) pause();
-      else play();
+      else play(force);
     }
 
     function openPanel(){
@@ -2432,16 +2455,16 @@
       musicPanel.setAttribute('aria-hidden', 'true');
     }
 
-    /* ---------- 事件绑定 ---------- */
+    /* ---------- 事件 ---------- */
     musicToggle.addEventListener('click', () => {
       popEl(musicToggle, 0.88);
-      togglePlay();
+      togglePlay(true);
       openPanel();
     });
 
     musicPlay.addEventListener('click', () => {
       popEl(musicPlay, 0.86);
-      togglePlay();
+      togglePlay(true);
     });
 
     musicVolume.addEventListener('input', e => {
@@ -2449,7 +2472,6 @@
       setUI();
     });
 
-    /* 长音乐条：点按 = 播放/暂停，拖动 = 音量 */
     let dragging = false;
     let moved = false;
     let startX = 0;
@@ -2477,7 +2499,7 @@
 
     musicBar.addEventListener('pointerup', e => {
       if (dragging && !moved) {
-        togglePlay();
+        togglePlay(true);
         popEl(musicBar, 0.97);
 
         const r = musicBar.getBoundingClientRect();
@@ -2494,7 +2516,7 @@
     musicBar.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        togglePlay();
+        togglePlay(true);
       }
       if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
         e.preventDefault();
@@ -2530,13 +2552,13 @@
           setUI();
         }
       } else if (state.on && !state.playing) {
-        play();
+        play(true);
       }
     });
 
     function boot(){
       setUI();
-      AudioEngine.preload();   /* 页面加载即开始预下载 bgm.mp3 */
+      AudioEngine.preload();
       if (state.on) play();
       if (!raf) tick();
     }
