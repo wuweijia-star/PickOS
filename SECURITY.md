@@ -6,8 +6,8 @@
 
 | 版本 | 支持情况 |
 |------|----------|
-| v6.x.x | ✅ |
-| < v6.0 | ❌ |
+| v7.x.x | ✅ |
+| < v7.0 | ❌ |
 
 > 注：请确保上表中的版本号与仓库最新 Releases 保持一致。
 
@@ -31,8 +31,8 @@ Security support is provided for the latest release and the previous major/minor
 
 | Version | Supported |
 |---------|-----------|
-| v6.x.x  | ✅        |
-| < v6.0  | ❌        |
+| v7.x.x  | ✅        |
+| < v7.0  | ❌        |
 
 ### Data & Privacy
 
