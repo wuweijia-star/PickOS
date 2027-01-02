@@ -2078,6 +2078,30 @@
       let audio = null;
       let srcNode = null;
 
+      function ensureAudio(){
+        if (audio) return audio;
+        audio = new Audio();
+        audio.loop = true;
+        audio.preload = 'auto';
+        audio.src = AUDIO_SRC;
+        audio.addEventListener('error', () => {
+          state.error = true;
+          state.ready = false;
+          state.playing = false;
+          state.starting = false;
+          setUI();
+        });
+        return audio;
+      }
+
+      /* 页面加载时就提前下载 bgm.mp3 */
+      function preload(){
+        const a = ensureAudio();
+        if (a.readyState < 2) {
+          try { a.load(); } catch (e) {}
+        }
+      }
+
       function init(){
         if (ctx) return ctx;
         const AC = window.AudioContext || window.webkitAudioContext;
@@ -2103,21 +2127,11 @@
         analyser.connect(comp);
         comp.connect(ctx.destination);
 
-        audio = new Audio();
-        audio.loop = true;
-        audio.preload = 'auto';
-        audio.src = AUDIO_SRC;
-
-        audio.addEventListener('error', () => {
-          state.error = true;
-          state.ready = false;
-          state.playing = false;
-          state.starting = false;
-          setUI();
-        });
-
-        srcNode = ctx.createMediaElementSource(audio);
-        srcNode.connect(master);
+        const a = ensureAudio();
+        if (!srcNode) {
+          srcNode = ctx.createMediaElementSource(a);
+          srcNode.connect(master);
+        }
 
         return ctx;
       }
@@ -2196,10 +2210,10 @@
         return a;
       }
 
-      return { init, start, stop, setVolume, freqData };
+      return { preload, init, start, stop, setVolume, freqData };
     })();
 
-    /* ---------- 短音乐条均衡器 + 长音乐条 Canvas ---------- */
+    /* ---------- 可视化：短音乐条均衡器 + 长音乐条 Canvas ---------- */
     const BANDS = [
       [2, 12],
       [12, 36],
@@ -2418,7 +2432,7 @@
       musicPanel.setAttribute('aria-hidden', 'true');
     }
 
-    /* ---------- 事件 ---------- */
+    /* ---------- 事件绑定 ---------- */
     musicToggle.addEventListener('click', () => {
       popEl(musicToggle, 0.88);
       togglePlay();
@@ -2522,6 +2536,7 @@
 
     function boot(){
       setUI();
+      AudioEngine.preload();   /* 页面加载即开始预下载 bgm.mp3 */
       if (state.on) play();
       if (!raf) tick();
     }
