@@ -779,7 +779,13 @@ html.is-scrolling ::-webkit-scrollbar-thumb:hover {
 .music-toggle:hover { background: rgba(0, 102, 255, 0.08); }
 .music-toggle:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .eq { display: inline-flex; align-items: flex-end; gap: 3px; height: 20px; }
-.eq i { display: block; width: 3px; border-radius: 2px; background: #1f2937; transition: height 0.12s linear, background 0.25s ease; }
+.eq i {
+  display: block;
+  width: 3px;
+  border-radius: 2px;
+  background: #1f2937;
+  transition: background 0.25s ease;
+}
 .eq i:nth-child(1){ height: 9px; }
 .eq i:nth-child(2){ height: 15px; }
 .eq i:nth-child(3){ height: 11px; }

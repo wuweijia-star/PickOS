@@ -2025,7 +2025,7 @@
     });
   }, { once: true });
 
-  /* 背景音乐模块 */
+  /* ==================== 背景音乐模块 ==================== */
   (function setupBGM(){
     const musicToggle = document.getElementById('musicToggle');
     const musicPanel  = document.getElementById('musicPanel');
@@ -2043,9 +2043,17 @@
     if (!musicToggle || !musicPanel || !musicBar || !barCanvas) return;
 
     const AUDIO_SRC = 'assets/bgm.mp3';
-    const MAX_GAIN  = 2.2; /* 觉得小可改 2.6 */
+    const MAX_GAIN  = 2.4;   /* 整体音量：嫌小可改 3.0，嫌大改 1.8 */
 
-    const state = { on: true, vol: 1.0, playing: false, ready: false, error: false, starting: false };
+    const state = {
+      on: true,
+      vol: 1.0,
+      playing: false,
+      ready: false,
+      error: false,
+      starting: false
+    };
+
     try {
       const raw = localStorage.getItem('pickos_bgm');
       if (raw) {
@@ -2054,31 +2062,42 @@
         if (typeof o.vol === 'number') state.vol = Math.min(1, Math.max(0, o.vol));
       }
     } catch (e) {}
-    const save = () => { try { localStorage.setItem('pickos_bgm', JSON.stringify({ on: state.on, vol: state.vol })); } catch (e) {} };
 
-    /* ---------- 音频引擎 ---------- */
+    const save = () => {
+      try {
+        localStorage.setItem('pickos_bgm', JSON.stringify({ on: state.on, vol: state.vol }));
+      } catch (e) {}
+    };
+
+    /* ---------- 音频引擎：audio -> master -> analyser -> compressor -> destination ---------- */
     const AudioEngine = (function(){
-      let ctx = null, master = null, comp = null, analyser = null, audio = null, srcNode = null;
+      let ctx = null;
+      let master = null;
+      let comp = null;
+      let analyser = null;
+      let audio = null;
+      let srcNode = null;
 
       function init(){
         if (ctx) return ctx;
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return null;
+
         ctx = new AC();
 
         master = ctx.createGain();
         master.gain.value = 0.0001;
 
         analyser = ctx.createAnalyser();
-        analyser.fftSize = 512;
-        analyser.smoothingTimeConstant = 0.5;
+        analyser.fftSize = 2048;
+        analyser.smoothingTimeConstant = 0.3;
 
         comp = ctx.createDynamicsCompressor();
-        comp.threshold.value = -8;
-        comp.knee.value = 16;
-        comp.ratio.value = 3;
-        comp.attack.value = 0.003;
-        comp.release.value = 0.2;
+        comp.threshold.value = -10;
+        comp.knee.value = 18;
+        comp.ratio.value = 4;
+        comp.attack.value = 0.004;
+        comp.release.value = 0.18;
 
         master.connect(analyser);
         analyser.connect(comp);
@@ -2088,6 +2107,7 @@
         audio.loop = true;
         audio.preload = 'auto';
         audio.src = AUDIO_SRC;
+
         audio.addEventListener('error', () => {
           state.error = true;
           state.ready = false;
@@ -2102,14 +2122,34 @@
         return ctx;
       }
 
+      function applyGain(immediate = false){
+        if (!ctx || !master) return;
+        const target = Math.min(3.0, Math.max(0.0001, state.vol * MAX_GAIN));
+        const t = ctx.currentTime;
+        if (immediate) {
+          master.gain.cancelScheduledValues(t);
+          master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), t);
+          master.gain.linearRampToValueAtTime(target, t + 0.45);
+        } else {
+          master.gain.setTargetAtTime(target, t, 0.05);
+        }
+      }
+
       function start(){
         if (!init()) return Promise.resolve(false);
         if (state.error) return Promise.resolve(false);
 
-        /* 必须在用户手势同步栈里恢复 AudioContext */
+        /* 必须在用户手势同步栈里调用 resume 和 play */
+        let resumeP;
         if (ctx.state === 'suspended') {
-          const r = ctx.resume();
-          if (r && r.catch) r.catch(() => {});
+          try {
+            resumeP = ctx.resume();
+            if (resumeP && resumeP.catch) resumeP.catch(() => {});
+          } catch (e) {
+            resumeP = Promise.reject(e);
+          }
+        } else {
+          resumeP = Promise.resolve();
         }
 
         let playP;
@@ -2119,31 +2159,33 @@
           return Promise.resolve(false);
         }
 
-        return Promise.resolve(playP).then(() => {
-          const t = ctx.currentTime;
-          const target = Math.min(2.6, Math.max(0.0001, state.vol * MAX_GAIN));
-          master.gain.cancelScheduledValues(t);
-          master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), t);
-          master.gain.linearRampToValueAtTime(target, t + 0.45);
+        return Promise.allSettled([resumeP, playP]).then(results => {
+          const resumedOk = ctx.state === 'running';
+          const playedOk = results[1].status === 'fulfilled' && !audio.paused;
+          if (!resumedOk || !playedOk) {
+            if (audio.error) state.error = true;
+            return false;
+          }
+          applyGain(true);
           return true;
         }).catch(() => false);
       }
 
       function stop(){
-        if (audio) { try { audio.pause(); } catch (e) {} }
-        if (ctx) {
+        if (audio) {
+          try { audio.pause(); } catch (e) {}
+        }
+        if (ctx && master) {
           const t = ctx.currentTime;
           master.gain.cancelScheduledValues(t);
-          master.gain.setValueAtTime(master.gain.value, t);
+          master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), t);
           master.gain.linearRampToValueAtTime(0.0001, t + 0.25);
         }
       }
 
       function setVolume(v){
         state.vol = Math.min(1, Math.max(0, v));
-        if (ctx && state.playing) {
-          master.gain.setTargetAtTime(Math.min(2.6, state.vol * MAX_GAIN), ctx.currentTime, 0.05);
-        }
+        if (ctx && state.playing) applyGain(false);
         save();
       }
 
@@ -2157,56 +2199,95 @@
       return { init, start, stop, setVolume, freqData };
     })();
 
-    /* ---------- 可视化 ---------- */
-    const BANDS = [[2, 5], [5, 10], [10, 18], [18, 32], [32, 64]];
+    /* ---------- 短音乐条均衡器 + 长音乐条 Canvas ---------- */
+    const BANDS = [
+      [2, 12],
+      [12, 36],
+      [36, 100],
+      [100, 260],
+      [260, 620]
+    ];
     const peaks = BANDS.map(() => 1);
-    let raf = null, lastData = null;
+
+    let raf = null;
+    let lastData = null;
+
     function readData(){
       const a = AudioEngine.freqData();
       if (a && a.some(v => v > 0)) lastData = a;
       return lastData;
     }
+
     const eqEl = musicToggle.querySelector('.eq');
+
     function paintNav(data){
       const live = state.playing && !!data;
       if (eqEl) {
         eqEl.classList.toggle('is-live', live);
         eqEl.classList.toggle('is-idle', state.on && !live);
       }
-      if (!live) { eqBars.forEach(el => { el.style.height = ''; }); return; }
+      if (!live) {
+        eqBars.forEach(el => { el.style.height = ''; });
+        return;
+      }
+
       eqBars.forEach((el, i) => {
         const seg = BANDS[i];
         let sum = 0;
-        for (let k = seg[0]; k < seg[1]; k++) sum += data[k];
+        let mx = 0;
+        for (let k = seg[0]; k < seg[1]; k++) {
+          const v = data[k] || 0;
+          sum += v;
+          if (v > mx) mx = v;
+        }
         const avg = sum / (seg[1] - seg[0]);
-        peaks[i] = Math.max(avg, peaks[i] * 0.9, 1);
-        const norm = Math.min(1, avg / peaks[i]);
-        const h = 5 + Math.pow(norm, 0.7) * 15;
+        const raw = avg * 0.6 + mx * 0.4;
+
+        peaks[i] = Math.max(raw, peaks[i] * 0.9, 8);
+        const norm = Math.min(1, raw / peaks[i]);
+        const abs = Math.min(1, Math.pow(raw / 255, 0.65) * 1.4);
+        const mix = norm * 0.55 + abs * 0.45;
+
+        const h = 5 + Math.pow(mix, 0.75) * 14.5;  /* 5 ~ 19.5px */
         el.style.height = h.toFixed(1) + 'px';
       });
     }
+
     function sizeCanvas(){
-      const dpr = window.devicePixelRatio || 1, w = musicBar.clientWidth, h = musicBar.clientHeight;
+      const dpr = window.devicePixelRatio || 1;
+      const w = musicBar.clientWidth;
+      const h = musicBar.clientHeight;
       if (!w || !h) return;
       barCanvas.width = Math.round(w * dpr);
       barCanvas.height = Math.round(h * dpr);
       barCanvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
     }
+
     function paintBar(data){
-      const c = barCanvas.getContext('2d'), w = musicBar.clientWidth, h = musicBar.clientHeight;
+      const c = barCanvas.getContext('2d');
+      const w = musicBar.clientWidth;
+      const h = musicBar.clientHeight;
       if (!w || !h) return;
       c.clearRect(0, 0, w, h);
-      const gap = 3, bw = 4, n = Math.max(8, Math.floor((w - 12) / (bw + gap)));
+
+      const gap = 3;
+      const bw = 4;
+      const n = Math.max(8, Math.floor((w - 12) / (bw + gap)));
       c.fillStyle = state.playing ? 'rgba(0,102,255,.62)' : '#c9ced8';
+
       for (let i = 0; i < n; i++) {
-        const bin = 2 + Math.floor(Math.pow(i / n, 1.7) * 110);
-        const v = data ? data[Math.min(bin, data.length - 1)] / 255 : 0.06;
-        const bh = Math.max(3, v * (h - 12)), x = 6 + i * (bw + gap), y = (h - bh) / 2;
+        const bin = 2 + Math.floor(Math.pow(i / n, 1.7) * 360);
+        const v = data ? (data[Math.min(bin, data.length - 1)] || 0) / 255 : 0.06;
+        const bh = Math.max(3, v * (h - 12));
+        const x = 6 + i * (bw + gap);
+        const y = (h - bh) / 2;
         c.beginPath();
-        if (c.roundRect) c.roundRect(x, y, bw, bh, 2); else c.rect(x, y, bw, bh);
+        if (c.roundRect) c.roundRect(x, y, bw, bh, 2);
+        else c.rect(x, y, bw, bh);
         c.fill();
       }
     }
+
     function tick(){
       const d = readData();
       paintNav(d);
@@ -2214,8 +2295,12 @@
       raf = requestAnimationFrame(tick);
     }
 
-    /* ---------- 播放 / UI ---------- */
+    /* ---------- 面板与 UI ---------- */
     function closeMore(){
+      if (typeof closeMoreMenu === 'function') {
+        closeMoreMenu();
+        return;
+      }
       if (moreMenuEl) {
         moreMenuEl.classList.remove('is-open');
         moreMenuEl.style.visibility = 'hidden';
@@ -2227,52 +2312,67 @@
         moreTrig.setAttribute('aria-expanded', 'false');
       }
     }
+
     function setUI(){
       musicToggle.classList.toggle('is-playing', state.playing);
       musicToggle.classList.toggle('is-off', !state.playing);
       musicToggle.setAttribute('aria-pressed', String(state.playing));
       musicPlay.classList.toggle('paused', !state.playing);
+
       if (state.error) musicState.textContent = '缺少音频';
       else if (state.starting) musicState.textContent = '加载中';
       else if (!state.on) musicState.textContent = '已暂停';
       else if (!state.ready) musicState.textContent = '待授权';
       else musicState.textContent = state.playing ? '播放中' : '已暂停';
+
       musicState.classList.toggle('on', state.playing);
+
       const pct = (state.vol * 100).toFixed(1) + '%';
       barFill.style.width = pct;
       barKnob.style.left = pct;
       musicBar.setAttribute('aria-valuenow', String(Math.round(state.vol * 100)));
+
       musicVolume.value = String(Math.round(state.vol * 100));
       musicVolOut.textContent = String(Math.round(state.vol * 100));
     }
 
+    /* ---------- 自动播放被拦后的首次手势重试 ---------- */
     let gestureArmed = false;
+
     function armGesture(){
       if (gestureArmed) return;
       gestureArmed = true;
+
       const retry = (e) => {
         gestureArmed = false;
         document.removeEventListener('pointerdown', retry, true);
         document.removeEventListener('keydown', retry, true);
         document.removeEventListener('touchstart', retry, true);
+
+        /* 音乐控件自己的点击会走按钮逻辑，这里不抢 */
         if (e && e.target && e.target.closest && e.target.closest('.music-wrap')) return;
         if (state.error) return;
-        if (state.on && !state.playing) play();
+        if (state.on && !state.playing && !state.starting) play();
       };
+
       document.addEventListener('pointerdown', retry, true);
       document.addEventListener('keydown', retry, true);
       document.addEventListener('touchstart', retry, true);
     }
 
     let playToken = 0;
+
     function play(){
-      if (state.playing || state.error) return;
+      if (state.playing || state.starting || state.error) return;
+
       const token = ++playToken;
       state.starting = true;
       state.on = true;
       setUI();
+
       AudioEngine.start().then(ok => {
         if (token !== playToken) return;
+
         state.starting = false;
         if (ok) {
           state.ready = true;
@@ -2287,6 +2387,7 @@
         }
       });
     }
+
     function pause(){
       playToken++;
       AudioEngine.stop();
@@ -2296,6 +2397,7 @@
       setUI();
       save();
     }
+
     function togglePlay(){
       if (state.playing) pause();
       else play();
@@ -2305,45 +2407,65 @@
       musicPanel.classList.add('is-open');
       musicPanel.setAttribute('aria-hidden', 'false');
       closeMore();
-      requestAnimationFrame(() => { sizeCanvas(); setUI(); });
+      requestAnimationFrame(() => {
+        sizeCanvas();
+        setUI();
+      });
     }
+
     function closePanel(){
       musicPanel.classList.remove('is-open');
       musicPanel.setAttribute('aria-hidden', 'true');
     }
 
+    /* ---------- 事件 ---------- */
     musicToggle.addEventListener('click', () => {
       popEl(musicToggle, 0.88);
       togglePlay();
       openPanel();
     });
+
     musicPlay.addEventListener('click', () => {
       popEl(musicPlay, 0.86);
       togglePlay();
     });
+
     musicVolume.addEventListener('input', e => {
       AudioEngine.setVolume(Number(e.target.value) / 100);
       setUI();
     });
 
-    let dragging = false, moved = false, startX = 0;
+    /* 长音乐条：点按 = 播放/暂停，拖动 = 音量 */
+    let dragging = false;
+    let moved = false;
+    let startX = 0;
+
     const volFromEvent = e => {
       const r = musicBar.getBoundingClientRect();
       return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
     };
+
     musicBar.addEventListener('pointerdown', e => {
-      dragging = true; moved = false; startX = e.clientX;
+      dragging = true;
+      moved = false;
+      startX = e.clientX;
       try { musicBar.setPointerCapture(e.pointerId); } catch (err) {}
     });
+
     musicBar.addEventListener('pointermove', e => {
       if (!dragging) return;
       if (Math.abs(e.clientX - startX) > 3) moved = true;
-      if (moved) { AudioEngine.setVolume(volFromEvent(e)); setUI(); }
+      if (moved) {
+        AudioEngine.setVolume(volFromEvent(e));
+        setUI();
+      }
     });
+
     musicBar.addEventListener('pointerup', e => {
       if (dragging && !moved) {
         togglePlay();
         popEl(musicBar, 0.97);
+
         const r = musicBar.getBoundingClientRect();
         const sp = document.createElement('span');
         sp.className = 'mb-ripple';
@@ -2354,22 +2476,45 @@
       dragging = false;
       try { musicBar.releasePointerCapture(e.pointerId); } catch (err) {}
     });
+
     musicBar.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); togglePlay(); }
-      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); AudioEngine.setVolume(state.vol + 0.05); setUI(); }
-      if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); AudioEngine.setVolume(state.vol - 0.05); setUI(); }
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        togglePlay();
+      }
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        AudioEngine.setVolume(state.vol + 0.05);
+        setUI();
+      }
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        AudioEngine.setVolume(state.vol - 0.05);
+        setUI();
+      }
     });
 
     document.addEventListener('click', e => {
-      if (musicPanel.classList.contains('is-open') && !e.target.closest('.music-wrap')) closePanel();
+      if (musicPanel.classList.contains('is-open') && !e.target.closest('.music-wrap')) {
+        closePanel();
+      }
     });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closePanel(); });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closePanel();
+    });
+
     window.addEventListener('resize', () => {
       if (musicPanel.classList.contains('is-open')) sizeCanvas();
     });
+
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
-        if (state.playing) { AudioEngine.stop(); state.playing = false; setUI(); }
+        if (state.playing) {
+          AudioEngine.stop();
+          state.playing = false;
+          setUI();
+        }
       } else if (state.on && !state.playing) {
         play();
       }
@@ -2380,6 +2525,7 @@
       if (state.on) play();
       if (!raf) tick();
     }
+
     boot();
   })();
 
