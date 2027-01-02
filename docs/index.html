@@ -63,6 +63,31 @@
     <a href="#download" class="nav-link">下载</a>
   </nav>
   <div class="nav-actions">
+    <div class="music-wrap" id="musicWrap">
+      <button class="music-toggle" id="musicToggle" type="button" aria-pressed="true" aria-label="背景音乐开关" title="背景音乐">
+        <span class="eq is-idle" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      </button>
+      <div class="music-panel" id="musicPanel" role="dialog" aria-label="背景音乐控制" aria-hidden="true">
+        <div class="mp-head"><span class="mp-title">背景音乐</span><span class="mp-state on" id="musicState">播放中</span></div>
+        <div class="mp-row">
+          <button class="mp-play" id="musicPlay" type="button" aria-label="播放 / 暂停">
+            <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+            <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+          <div class="mp-vol">
+            <span class="mp-vol-label">音量</span>
+            <input type="range" id="musicVolume" min="0" max="100" step="1" value="100" aria-label="音量">
+            <output id="musicVolOut" for="musicVolume">100</output>
+          </div>
+        </div>
+        <div class="music-bar" id="musicBar" tabindex="0" role="slider" aria-label="音乐条：点击播放或暂停，左右拖动调节音量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+          <canvas id="musicBarCanvas"></canvas>
+          <span class="mb-fill" id="musicBarFill"></span>
+          <span class="mb-knob" id="musicBarKnob"></span>
+        </div>
+        <p class="mp-hint">点击音乐条播放 / 暂停，左右拖动调节音量</p>
+      </div>
+    </div>
     <div class="more-wrap" id="moreWrap">
       <button class="more-trigger" id="moreTrigger" aria-label="更多链接" aria-expanded="false" title="更多">
         <span class="more-dots" aria-hidden="true"><i></i><i></i><i></i></span>
